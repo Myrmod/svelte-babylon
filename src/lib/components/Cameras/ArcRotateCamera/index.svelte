@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import type { ActionEvent } from '@babylonjs/core/Actions/actionEvent'
 	import { Animation } from '@babylonjs/core/Animations/animation.js'
 	import type { EasingFunction } from '@babylonjs/core/Animations/easing'
@@ -11,17 +13,43 @@
 	const scene = getContext<Writable<Scene>>('scene')
 	const canvas = getContext<Writable<HTMLCanvasElement>>('canvas')
 
-	export let name: string = 'ArcRotateCamera'
-	export let target = Vector3.Zero()
-	export let alpha = -Math.PI / 2
-	export let beta = Math.PI / 2
-	export let radius = 5
-	export let setActiveOnSceneIfNoneActive = true
-	export let speed = 1
-	export let disableControl = false
-	export let wheelDeltaPercentage = 0
-	export let wheelPrecision = 50
-	export const camera = writable(
+	interface Props {
+		camera?: Writable<ArcRotateCamera>;
+		rotateToFacePickedFace?: (
+			e: ActionEvent,
+			radius?: number,
+			fps?: number,
+			totalFrames?: number,
+			easingFunction?: EasingFunction,
+			onAnimationEnd?: () => void,
+		) => Promise<void>;
+		name?: string;
+		target?: any;
+		alpha?: any;
+		beta?: any;
+		radius?: number;
+		setActiveOnSceneIfNoneActive?: boolean;
+		speed?: number;
+		disableControl?: boolean;
+		wheelDeltaPercentage?: number;
+		wheelPrecision?: number;
+	}
+
+	let {
+		camera = $bindable(),
+		rotateToFacePickedFace = $bindable(),
+		name = 'ArcRotateCamera',
+		target = Vector3.Zero(),
+		alpha = -Math.PI / 2,
+		beta = Math.PI / 2,
+		radius = 5,
+		setActiveOnSceneIfNoneActive = true,
+		speed = 1,
+		disableControl = false,
+		wheelDeltaPercentage = 0,
+		wheelPrecision = 50
+	}: Props = $props();
+	camera = writable(
 		new ArcRotateCamera(name, alpha, beta, radius, target, $scene, setActiveOnSceneIfNoneActive),
 	)
 
@@ -62,13 +90,13 @@
 		$camera.animations.push(betaAnim)
 		$camera._scene.beginAnimation(camera, 0, totalFrames, false)
 	}
-	export const rotateToFacePickedFace = async (
+	rotateToFacePickedFace = async (
 		e: ActionEvent,
 		radius = 5,
 		fps = 60,
 		totalFrames = 60,
 		easingFunction: EasingFunction = undefined,
-		onAnimationEnd = undefined,
+		onAnimationEnd: () => void = undefined,
 	) => {
 		try {
 			if ($scene.beginDirectAnimation === undefined) {
@@ -100,24 +128,28 @@
 		$camera?.dispose()
 	})
 
-	$: if ($camera) {
-		if (disableControl) {
-			$camera.detachControl()
-		} else {
-			$camera.attachControl()
+	run(() => {
+		if ($camera) {
+			if (disableControl) {
+				$camera.detachControl()
+			} else {
+				$camera.attachControl()
+			}
+
+			$camera.speed = speed
+			$camera.alpha = alpha
+			$camera.beta = beta
+			$camera.wheelPrecision = wheelPrecision
+			$camera.wheelDeltaPercentage = wheelDeltaPercentage
+			$camera.setTarget(target)
 		}
+	});
 
-		$camera.speed = speed
-		$camera.alpha = alpha
-		$camera.beta = beta
-		$camera.wheelPrecision = wheelPrecision
-		$camera.wheelDeltaPercentage = wheelDeltaPercentage
-		$camera.setTarget(target)
-	}
-
-	$: if ($camera === $scene.activeCamera) {
-		$camera.attachControl($canvas, false)
-	}
+	run(() => {
+		if ($camera === $scene.activeCamera) {
+			$camera.attachControl($canvas, false)
+		}
+	});
 
 	if (setActiveOnSceneIfNoneActive) {
 		$scene.activeCamera = $camera

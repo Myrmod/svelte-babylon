@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { run } from 'svelte/legacy';
+
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import { GizmoManager } from '@babylonjs/core/Gizmos/gizmoManager.js'
 	import { LightGizmo } from '@babylonjs/core/Gizmos/lightGizmo.js'
 	import type { Light } from '@babylonjs/core/Lights/light'
@@ -12,29 +14,42 @@
 	const scene = getContext<Writable<Scene>>('scene')
 	const parent = getContext<Writable<Light>>('light')
 
-	export let scaleRatio = 1
-	export let gizmoLayer: UtilityLayerRenderer = undefined
-	export let gizmo = createReactiveContext('gizmo', new LightGizmo(gizmoLayer))
 
-	const gizmoManager = new GizmoManager($scene)
-	export let positionGizmoEnabled = true
-	export let rotationGizmoEnabled = true
-	export let usePointerToAttachGizmos = false
+	const gizmoManager = $state(new GizmoManager($scene))
+	interface Props {
+		scaleRatio?: number;
+		gizmoLayer?: UtilityLayerRenderer;
+		gizmo?: any;
+		positionGizmoEnabled?: boolean;
+		rotationGizmoEnabled?: boolean;
+		usePointerToAttachGizmos?: boolean;
+	}
+
+	let {
+		scaleRatio = 1,
+		gizmoLayer = undefined,
+		gizmo = createReactiveContext('gizmo', new LightGizmo(gizmoLayer)),
+		positionGizmoEnabled = true,
+		rotationGizmoEnabled = true,
+		usePointerToAttachGizmos = false
+	}: Props = $props();
 
 	onDestroy(() => {
 		gizmoManager.dispose()
 		$gizmo.dispose()
 	})
 
-	$: if ($gizmo && $scene.activeCamera && $parent) {
-		try {
-			gizmoManager.attachToMesh($parent as unknown as AbstractMesh)
-			$gizmo.scaleRatio = scaleRatio
-			gizmoManager.positionGizmoEnabled = positionGizmoEnabled
-			gizmoManager.rotationGizmoEnabled = rotationGizmoEnabled
-			gizmoManager.usePointerToAttachGizmos = usePointerToAttachGizmos
-		} catch (error) {
-			console.warn(error)
+	run(() => {
+		if ($gizmo && $scene.activeCamera && $parent) {
+			try {
+				gizmoManager.attachToMesh($parent as unknown as AbstractMesh)
+				$gizmo.scaleRatio = scaleRatio
+				gizmoManager.positionGizmoEnabled = positionGizmoEnabled
+				gizmoManager.rotationGizmoEnabled = rotationGizmoEnabled
+				gizmoManager.usePointerToAttachGizmos = usePointerToAttachGizmos
+			} catch (error) {
+				console.warn(error)
+			}
 		}
-	}
+	});
 </script>

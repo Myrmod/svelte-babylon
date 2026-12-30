@@ -1,7 +1,12 @@
 <script lang="ts">
-	let showExample = false
-	export let text = 'Click to see example!'
-	export let id: string = undefined
+	let showExample = $state(false)
+	interface Props {
+		text?: string;
+		id?: string;
+		children?: import('svelte').Snippet;
+	}
+
+	let { text = 'Click to see example!', id = undefined, children }: Props = $props();
 
 	function setShowExample() {
 		showExample = true
@@ -11,13 +16,13 @@
 <div
 	{id}
 	class="example-wrapper"
-	on:click={setShowExample}
-	on:keyup={setShowExample}
+	onclick={setShowExample}
+	onkeyup={setShowExample}
 	tabindex="0"
 	role="button"
 >
 	{#if showExample}
-		<slot>No Components added</slot>
+		{#if children}{@render children()}{:else}No Components added{/if}
 	{:else}
 		{text}
 	{/if}

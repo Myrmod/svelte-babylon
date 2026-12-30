@@ -15,9 +15,13 @@
 		{ name: 'Platform4Button', text: 'go to platform 4' },
 	]
 
-	export let screens: Array<Writable<Mesh>> = []
-	export let playVideo: () => void
-	export let useFreeCamera: () => void
+	interface Props {
+		screens?: Array<Writable<Mesh>>;
+		playVideo: () => void;
+		useFreeCamera: () => void;
+	}
+
+	let { screens = [], playVideo, useFreeCamera }: Props = $props();
 
 	const scene = getContext<Writable<Scene>>('scene')
 
@@ -86,11 +90,11 @@
 
 <fieldset>
 	{#each buttons as button, index}
-		<button on:click={() => handleClick(index)}>{button.text}</button>
+		<button onclick={() => handleClick(index)}>{button.text}</button>
 	{/each}
-	<button on:click={() => handleClick(-1)}>reset</button>
-	<button on:click={playVideo}>play video</button>
-	<button on:click={useFreeCamera}>use 1st Person</button>
+	<button onclick={() => handleClick(-1)}>reset</button>
+	<button onclick={playVideo}>play video</button>
+	<button onclick={useFreeCamera}>use 1st Person</button>
 </fieldset>
 
 <style>

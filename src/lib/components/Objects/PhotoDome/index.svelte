@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import { PhotoDome } from '@babylonjs/core/Helpers/photoDome.js'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
@@ -10,8 +12,24 @@
 
 	const scene = getContext<Writable<Scene>>('scene')
 
-	export let name: string = 'PhotoDome'
-	export let options = {} as {
+
+
+	interface Props {
+		name?: string;
+		options?: any;
+		position?: any;
+		x?: number;
+		y?: number;
+		z?: number;
+		rotation?: any;
+		url: string | string[] | HTMLVideoElement;
+		object?: any;
+		children?: import('svelte').Snippet;
+	}
+
+	let {
+		name = 'PhotoDome',
+		options = {} as {
 		resolution?: number
 		clickToPlay?: boolean
 		autoPlay?: boolean
@@ -24,18 +42,18 @@
 		crossEyeMode?: boolean
 		generateMipMaps?: boolean
 		mesh?: Mesh
-	}
-
-	export let position = Vector3.Zero()
-	export let x: number = undefined
-	export let y: number = undefined
-	export let z: number = undefined
-	export let rotation = Vector3.Zero()
-	export let url: string | string[] | HTMLVideoElement
-
-	export let object = new PhotoDome(name, url, options, $scene, (message, exception) => {
+	},
+		position = Vector3.Zero(),
+		x = undefined,
+		y = undefined,
+		z = undefined,
+		rotation = Vector3.Zero(),
+		url,
+		object = $bindable(new PhotoDome(name, url, options, $scene, (message, exception) => {
 		dispatch('error', { message, exception })
-	})
+	})),
+		children
+	}: Props = $props();
 
 	onMount(() => {
 		try {
@@ -48,13 +66,15 @@
 		object.dispose()
 	})
 
-	$: if (object) {
-		object.rotation = rotation
-		object.position.x = x || position.x
-		object.position.y = y || position.y
-		object.position.z = z || position.z
-		object.rotation = rotation
-	}
+	run(() => {
+		if (object) {
+			object.rotation = rotation
+			object.position.x = x || position.x
+			object.position.y = y || position.y
+			object.position.z = z || position.z
+			object.rotation = rotation
+		}
+	});
 </script>
 
-<slot />
+{@render children?.()}

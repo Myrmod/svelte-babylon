@@ -29,7 +29,7 @@ In the example code below, the path <i>/assets/textures/skybox/sky</i> maps to t
 ## Example Code
 
 ```svelte
-<script lang="ts" context="module">
+<script lang="ts" module>
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import HemisphericLight from 'svelte-babylon/components/Lights/HemisphericLight/index.svelte'

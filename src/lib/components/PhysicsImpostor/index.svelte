@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 	import type { PhysicsImpostorParameters } from '@babylonjs/core/Physics/physicsImpostor.js'
 	import { PhysicsImpostor } from '@babylonjs/core/Physics/physicsImpostor.js'
 	import type { Scene } from '@babylonjs/core/scene.js'
 	import { getContext, onDestroy, onMount } from 'svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	const scene = getContext<Writable<Scene>>('scene')
 	const parent = getContext<Writable<Mesh>>('object')
@@ -15,12 +17,19 @@
 		)
 	}
 
-	/**
+	
+	
+
+	// The physics impostor is created once the enclosing <Scene> has enabled
+	// physics (see onMount below). Creating it earlier would race the scene's
+	
+	interface Props {
+		/**
 	 * eg PhysicsImpostor.BoxImpostor
 	 * There is no proper type handling in babylonjs, might open a pull request
 	 */
-	export let type = PhysicsImpostor.BoxImpostor
-	/**
+		type?: any;
+		/**
 	 * - mass: The only mandatory parameters is mass, which is the object's mass in kg. A 0 as a value will create a static impostor - good for floors.
 	 * - friction: is the impostor's friction when colliding against other impostors.
 	 * - restitution: is the amount of force the body will "give back" when colliding. A low value will create no bounce, a value of 1 will be a very bouncy interaction.
@@ -31,21 +40,37 @@
 	 * - collision bit mask. Only impostor's group that have at least one bit in the mask will have collisions (ammojs)
 	 * @link https://doc.babylonjs.com/divingDeeper/physics/usingPhysicsEngine#impostors
 	 */
-	export let options: PhysicsImpostorParameters = {} as PhysicsImpostorParameters
+		options?: PhysicsImpostorParameters;
+		// asynchronous physics setup and leave the impostor unregistered.
+		impostor?: PhysicsImpostor;
+	}
 
-	// create the physics impostor
-	export let impostor = new PhysicsImpostor(
-		$parent,
-		type,
-		/**
-		 * we overwrite some options here, setting them directly results in a jumping of some objects
-		 */
-		{ ...options, mass: 0, restitution: 0 },
-		$scene,
-	)
+	let { type = PhysicsImpostor.BoxImpostor, options = {} as PhysicsImpostorParameters, impostor = $bindable(undefined) }: Props = $props();
 
 	onMount(async () => {
 		await import('@babylonjs/core/Physics')
+
+		/**
+		 * The enclosing <Scene> enables physics asynchronously (it dynamically
+		 * imports the physics plugin in its own onMount). Child components mount
+		 * before their parent, so we wait until physics is actually enabled
+		 * before creating the impostor, otherwise Babylon logs
+		 * "Physics not enabled ..." and the impostor is never registered.
+		 */
+		const start = performance.now()
+		while (!$scene.getPhysicsEngine() && performance.now() - start < 10000) {
+			await new Promise(resolve => requestAnimationFrame(resolve))
+		}
+
+		impostor = new PhysicsImpostor(
+			$parent,
+			type,
+			/**
+			 * we overwrite some options here, setting them directly results in a jumping of some objects
+			 */
+			{ ...options, mass: 0, restitution: 0 },
+			$scene,
+		)
 	})
 
 	onDestroy(() => {
@@ -56,12 +81,14 @@
 	 * if we don't do it like this and directly
 	 * set the options onMount, the object might jump weirdly
 	 */
-	$: if (impostor) {
-		if (impostor.mass !== options.mass) {
-			impostor.setMass(options.mass)
+	run(() => {
+		if (impostor) {
+			if (impostor.mass !== options.mass) {
+				impostor.setMass(options.mass)
+			}
+			if (impostor.restitution !== options.restitution) {
+				impostor.restitution = options.restitution
+			}
 		}
-		if (impostor.restitution !== options.restitution) {
-			impostor.restitution = options.restitution
-		}
-	}
+	});
 </script>

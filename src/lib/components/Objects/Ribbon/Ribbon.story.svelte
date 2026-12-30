@@ -1,24 +1,26 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import DirectionalLight from '$lib/components/Lights/DirectionalLight/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import Ribbon from '$lib/components/Objects/Ribbon/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
+	import { run } from 'svelte/legacy';
+
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import DirectionalLight from '#lib/components/Lights/DirectionalLight/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import Ribbon from '#lib/components/Objects/Ribbon/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas

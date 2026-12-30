@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import type {
 		AbstractMesh,
 		TransformNode as BTransformNode,
@@ -23,15 +25,15 @@
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import TransformNode from 'svelte-babylon/components/TransformNode/index.svelte'
 	import degreeToRadians from 'svelte-babylon/utils/Math/degreeToRadians'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	let width = 3
-	let scene: Writable<BScene>
-	let transformNode: Writable<BTransformNode>
-	let camera: Writable<ACamera>
-	let engine: Writable<Engine>
+	let scene: Writable<BScene> = $state()
+	let transformNode: Writable<BTransformNode> = $state()
+	let camera: Writable<ACamera> = $state()
+	let engine: Writable<Engine> = $state()
 	let cubeWidth = 1
-	let centerOfCube = Vector3.Zero()
+	let centerOfCube = $state(Vector3.Zero())
 
 	const planeDetailsArray = [
 		{
@@ -66,7 +68,7 @@
 		},
 	]
 
-	let cubes: Array<InstancedMesh> = []
+	let cubes: Array<InstancedMesh> = $state([])
 	function handleBoxInstanceCreation(instance: InstancedMesh, _index: number) {
 		if (cubes.length === Math.pow(width, 3)) {
 			return
@@ -89,93 +91,18 @@
 		instance.renderOutline = true
 	}
 
-	// position our instances
-	$: if (cubes.length === Math.pow(width, 3)) {
-		let counter = 0
-		for (let x = 0; x < width; x++) {
-			for (let y = 0; y < width; y++) {
-				for (let z = 0; z < width; z++) {
-					cubes[counter].position = new Vector3(x, y, z)
-					cubes[counter].setParent(null)
-					counter++
-				}
-			}
-		}
 
-		centerOfCube = cubes
-			.reduce((total, cube) => total.addInPlace(cube.position), Vector3.Zero())
-			.scale(1 / cubes.length)
-	}
-
-	let eventAdded = false
-	let firstPick: AbstractMesh = undefined
-	let startPoint = {
+	let eventAdded = $state(false)
+	let isRotating = $state(false)
+	let firstPick: AbstractMesh = $state(undefined)
+	let startPoint = $state({
 		x: 0,
 		y: 0,
-	}
-	let endPoint = {
+	})
+	let endPoint = $state({
 		x: 0,
 		y: 0,
-	}
-	$: if ($scene && !eventAdded) {
-		eventAdded = true
-		$scene.onPointerObservable.add(eventData => {
-			switch (eventData.type) {
-				case PointerEventTypes.POINTERDOWN:
-					startPoint.x = eventData.event.clientX
-					startPoint.y = eventData.event.clientY
-
-					firstPick = $scene.pick($scene.pointerX, $scene.pointerY).pickedMesh
-					if (firstPick) $camera.detachControl()
-					break
-
-				case PointerEventTypes.POINTERUP:
-					if (!firstPick?.parent) return
-
-					endPoint.x = eventData.event.clientX
-					endPoint.y = eventData.event.clientY
-
-					if (
-						Math.abs(startPoint.x - endPoint.x) <= 10 &&
-						Math.abs(startPoint.y - endPoint.y) <= 10
-					)
-						return
-
-					const movementVector = getMovementVector(startPoint, endPoint)
-
-					const cubesToRotate = getCubesToRotate(firstPick.parent as AbstractMesh, movementVector)
-
-					// set temporary parent
-					cubesToRotate?.forEach(cube => {
-						cube.setParent($transformNode)
-					})
-
-					const from = movementVector.x ? $transformNode.rotation.y : $transformNode.rotation.x
-					const to = from + degreeToRadians(90 * (movementVector.x * -1 || movementVector.y))
-					Animation.CreateAndStartAnimation(
-						'rotate',
-						$transformNode,
-						movementVector.x ? 'rotation.y' : 'rotation.x',
-						60,
-						15,
-						from,
-						to,
-						0,
-					).onAnimationEnd = () => {
-						cubesToRotate?.forEach(cube => {
-							cube.setParent(null)
-						})
-
-						firstPick = null
-						$camera.attachControl()
-					}
-
-					break
-				default:
-					break
-			}
-		})
-	}
+	})
 
 	function getMovementVector(
 		start: { x: number; y: number },
@@ -203,6 +130,114 @@
 			cube => !cubes.some(ocube => ocube.position.equals(cube.position.add(planeDetails.normal))),
 		)
 	}
+	// position our instances
+	run(() => {
+		if (cubes.length === Math.pow(width, 3)) {
+			let counter = 0
+			for (let x = 0; x < width; x++) {
+				for (let y = 0; y < width; y++) {
+					for (let z = 0; z < width; z++) {
+						cubes[counter].position = new Vector3(x, y, z)
+						cubes[counter].setParent(null)
+						counter++
+					}
+				}
+			}
+
+			centerOfCube = cubes
+				.reduce((total, cube) => total.addInPlace(cube.position), Vector3.Zero())
+				.scale(1 / cubes.length)
+		}
+	});
+	run(() => {
+		if ($scene && !eventAdded) {
+			eventAdded = true
+			$scene.onPointerObservable.add(eventData => {
+				switch (eventData.type) {
+					case PointerEventTypes.POINTERDOWN:
+						if (isRotating) return
+
+						startPoint.x = eventData.event.clientX
+						startPoint.y = eventData.event.clientY
+
+						firstPick = $scene.pick($scene.pointerX, $scene.pointerY).pickedMesh
+						if (firstPick) $camera.detachControl()
+						break
+
+					case PointerEventTypes.POINTERUP:
+						if (!firstPick?.parent || isRotating) return
+
+						endPoint.x = eventData.event.clientX
+						endPoint.y = eventData.event.clientY
+
+						if (
+							Math.abs(startPoint.x - endPoint.x) <= 10 &&
+							Math.abs(startPoint.y - endPoint.y) <= 10
+						)
+							return
+
+						const movementVector = getMovementVector(startPoint, endPoint)
+
+						const cubesToRotate = getCubesToRotate(firstPick.parent as AbstractMesh, movementVector)
+
+						if (!cubesToRotate?.length) {
+							firstPick = null
+							$camera.attachControl()
+							return
+						}
+
+						isRotating = true
+
+						/**
+						 * Reset the pivot to a clean, world-aligned orientation before
+						 * attaching the slab. Reusing the accumulated pivot rotation would
+						 * rotate later moves around a tilted axis and scramble the cube.
+						 */
+						$transformNode.rotation.set(0, 0, 0)
+						$transformNode.computeWorldMatrix(true)
+
+						// set temporary parent
+						cubesToRotate.forEach(cube => {
+							cube.setParent($transformNode)
+						})
+
+						const to = degreeToRadians(90 * (movementVector.x * -1 || movementVector.y))
+						Animation.CreateAndStartAnimation(
+							'rotate',
+							$transformNode,
+							movementVector.x ? 'rotation.y' : 'rotation.x',
+							60,
+							15,
+							0,
+							to,
+							0,
+						).onAnimationEnd = () => {
+							cubesToRotate.forEach(cube => {
+								cube.setParent(null)
+								/**
+								 * Snap back onto the integer grid so floating point drift from
+								 * repeated rotations doesn't break the equality checks that
+								 * select each layer.
+								 */
+								cube.position.set(
+									Math.round(cube.position.x),
+									Math.round(cube.position.y),
+									Math.round(cube.position.z),
+								)
+							})
+
+							firstPick = null
+							isRotating = false
+							$camera.attachControl()
+						}
+
+						break
+					default:
+						break
+				}
+			})
+		}
+	});
 </script>
 
 <Canvas

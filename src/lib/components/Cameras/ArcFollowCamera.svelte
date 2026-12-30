@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import { ArcFollowCamera } from '@babylonjs/core/Cameras/followCamera.js'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh.js'
@@ -14,16 +16,30 @@
 		throw new Error('ArcFollowCamera requires a parent of AbstractMesh')
 	}
 
-	export let name: string = 'ArcFollowCamera'
-	export let alpha = -Math.PI / 2
-	export let beta = Math.PI / 2
-	export let radius = 5
-	export let speed = 1
-	export let setActiveOnSceneIfNoneActive = true
-	export let disableControl = false
+	interface Props {
+		camera?: Writable<ArcFollowCamera>;
+		name?: string;
+		alpha?: any;
+		beta?: any;
+		radius?: number;
+		speed?: number;
+		setActiveOnSceneIfNoneActive?: boolean;
+		disableControl?: boolean;
+	}
+
+	let {
+		camera = $bindable(),
+		name = 'ArcFollowCamera',
+		alpha = -Math.PI / 2,
+		beta = Math.PI / 2,
+		radius = 5,
+		speed = 1,
+		setActiveOnSceneIfNoneActive = true,
+		disableControl = false
+	}: Props = $props();
 	export const getFacingDirection = () =>
 		Vector3.Normalize($camera.target.subtract($camera.position))
-	export const camera = writable(new ArcFollowCamera(name, alpha, beta, radius, $parent, $scene))
+	camera = writable(new ArcFollowCamera(name, alpha, beta, radius, $parent, $scene))
 	setContext('camera', camera)
 
 	onMount(() => {
@@ -40,18 +56,22 @@
 		$camera.dispose()
 	})
 
-	$: if ($camera) {
-		if (disableControl) {
-			$camera.detachControl()
-		} else {
-			$camera.attachControl()
+	run(() => {
+		if ($camera) {
+			if (disableControl) {
+				$camera.detachControl()
+			} else {
+				$camera.attachControl()
+			}
+			$camera.speed = speed
 		}
-		$camera.speed = speed
-	}
+	});
 
-	$: if ($camera === $scene.activeCamera) {
-		$camera.attachControl($canvas, false)
-	}
+	run(() => {
+		if ($camera === $scene.activeCamera) {
+			$camera.attachControl($canvas, false)
+		}
+	});
 
 	if (setActiveOnSceneIfNoneActive) {
 		$scene.activeCamera = $camera

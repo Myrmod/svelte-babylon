@@ -1,17 +1,17 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import GUI from '$lib/components/GUI/index.svelte'
-	import RadioButton from '$lib/components/GUI/RadioButton/index.svelte'
-	import DirectionalLight from '$lib/components/Lights/DirectionalLight/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import Box from '$lib/components/Objects/Box/index.svelte'
-	import Sphere from '$lib/components/Objects/Sphere/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import GUI from '#lib/components/GUI/index.svelte'
+	import RadioButton from '#lib/components/GUI/RadioButton/index.svelte'
+	import DirectionalLight from '#lib/components/Lights/DirectionalLight/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import Box from '#lib/components/Objects/Box/index.svelte'
+	import Sphere from '#lib/components/Objects/Sphere/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 
-	let showBox = true
-	let showSphere = false
+	let showBox = $state(true)
+	let showSphere = $state(false)
 </script>
 
 <Canvas

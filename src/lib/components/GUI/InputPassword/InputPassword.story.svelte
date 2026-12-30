@@ -1,14 +1,18 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import GUI from '$lib/components/GUI/index.svelte'
-	import InputPassword from '$lib/components/GUI/InputPassword/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
+	import { run } from 'svelte/legacy';
 
-	let value: string
-	$: if (value) {
-		console.log(value)
-	}
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import GUI from '#lib/components/GUI/index.svelte'
+	import InputPassword from '#lib/components/GUI/InputPassword/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
+
+	let value = $state('')
+	run(() => {
+		if (value) {
+			console.log(value)
+		}
+	});
 </script>
 
 <Canvas>

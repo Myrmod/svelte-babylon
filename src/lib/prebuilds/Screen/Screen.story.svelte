@@ -1,39 +1,43 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import DirectionalLight from '$lib/components/Lights/DirectionalLight/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import Box from '$lib/components/Objects/Box/index.svelte'
-	import Ground from '$lib/components/Objects/Ground/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
-	import Screen from '$lib/prebuilds/Screen/index.svelte'
+	import { run } from 'svelte/legacy';
+
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import DirectionalLight from '#lib/components/Lights/DirectionalLight/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import Box from '#lib/components/Objects/Box/index.svelte'
+	import Ground from '#lib/components/Objects/Ground/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
+	import Screen from '#lib/prebuilds/Screen/index.svelte'
 	import type { ArcRotateCamera as ACamera } from '@babylonjs/core/Cameras/arcRotateCamera.js'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 	import type { Scene as BScene } from '@babylonjs/core/scene'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 
-	let scene: Writable<BScene>
-	let addedOnBeforeRenderObservable = false
-	$: if (object && $scene && !addedOnBeforeRenderObservable) {
-		$scene.onBeforeRenderObservable.add(() => {
-			$object.rotate(Vector3.Up(), 0.01)
-		})
-		addedOnBeforeRenderObservable = true
-	}
+	let scene: Writable<BScene> = $state()
+	let addedOnBeforeRenderObservable = $state(false)
+	run(() => {
+		if (object && $scene && !addedOnBeforeRenderObservable) {
+			$scene.onBeforeRenderObservable.add(() => {
+				$object.rotate(Vector3.Up(), 0.01)
+			})
+			addedOnBeforeRenderObservable = true
+		}
+	});
 
-	let mainCamera: Writable<ACamera>
+	let mainCamera: Writable<ACamera> = $state()
 	let showScreen = true
 </script>
 

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import Grid from '$lib/components/GUI/Grid/index.svelte'
-	import GUI from '$lib/components/GUI/index.svelte'
-	import Rectangle from '$lib/components/GUI/Rectangle/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import Grid from '#lib/components/GUI/Grid/index.svelte'
+	import GUI from '#lib/components/GUI/index.svelte'
+	import Rectangle from '#lib/components/GUI/Rectangle/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
 </script>
 
 <Canvas>

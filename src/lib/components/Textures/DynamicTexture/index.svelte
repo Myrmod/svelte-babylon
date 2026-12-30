@@ -3,14 +3,14 @@ The DynamicTexture can be used for creating more complex textures.
 It can be used to apply text to a material. This is used in the TextPlane component.
 -->
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import { Engine } from '@babylonjs/core/Engines/engine.js'
 	import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js'
 	import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture.js'
 	import { Texture } from '@babylonjs/core/Materials/Textures/texture.js'
 	import type { Scene } from '@babylonjs/core/scene'
 	import { getContext, onDestroy, onMount } from 'svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	const scene = getContext<Writable<Scene>>('scene')
 	const parent = getContext<Writable<StandardMaterial>>('material')
@@ -19,13 +19,14 @@ It can be used to apply text to a material. This is used in the TextPlane compon
 		throw new Error('StandardTexture requires a parent of StandardMaterial')
 	}
 
-	export let name = 'DynamicTexture'
-	export let options: Record<string, unknown> = {}
-	export let generateMipMaps = false
-	export let samplingMode = Texture.TRILINEAR_SAMPLINGMODE
-	export let format = Engine.TEXTUREFORMAT_RGBA
-	export let invertY = false
-	export let textureTarget:
+	interface Props {
+		name?: string;
+		options?: Record<string, unknown>;
+		generateMipMaps?: boolean;
+		samplingMode?: any;
+		format?: any;
+		invertY?: boolean;
+		textureTarget?: 
 		| 'ambientTexture'
 		| 'bumpTexture'
 		| 'diffuseTexture'
@@ -34,13 +35,26 @@ It can be used to apply text to a material. This is used in the TextPlane compon
 		| 'opacityTexture'
 		| 'reflectionTexture'
 		| 'refractionTexture'
-		| 'specularTexture' = 'diffuseTexture'
+		| 'specularTexture';
+		children?: import('svelte').Snippet;
+	}
+
+	let {
+		name = 'DynamicTexture',
+		options = {},
+		generateMipMaps = false,
+		samplingMode = Texture.TRILINEAR_SAMPLINGMODE,
+		format = Engine.TEXTUREFORMAT_RGBA,
+		invertY = false,
+		textureTarget = 'diffuseTexture',
+		children
+	}: Props = $props();
 
 	export const texture = createReactiveContext(
 		'texture',
 		new DynamicTexture(
 			`${name}-Texture`,
-			options,
+			options as { width: number; height: number },
 			$scene,
 			generateMipMaps,
 			samplingMode,
@@ -59,4 +73,4 @@ It can be used to apply text to a material. This is used in the TextPlane compon
 	})
 </script>
 
-<slot />
+{@render children?.()}

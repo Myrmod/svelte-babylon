@@ -2,5 +2,9 @@
   publish = "build/"
   command = "npm run build"
 
+[build.environment]
+  # SvelteKit 3 / Vite 8 require Node >=22.17 (enforced via engine-strict).
+  NODE_VERSION = "24.12.0"
+
 [build.processing.html]
   pretty_urls = true

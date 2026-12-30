@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import type { Vector2 } from '@babylonjs/core/Maths/math.vector'
 	import type { EventState } from '@babylonjs/core/Misc/observable'
 	import type { AdvancedDynamicTexture } from '@babylonjs/gui/2D/advancedDynamicTexture.js'
@@ -9,51 +11,16 @@
 		type KeyPropertySet,
 	} from '@babylonjs/gui/2D/controls/virtualKeyboard.js'
 	import type { Vector2WithInfo } from '@babylonjs/gui/2D/math2D'
-	import { createEventDispatcher, getContext, onDestroy, onMount } from 'svelte'
+	import { getContext, onDestroy, onMount } from 'svelte'
 	import type { Writable } from 'svelte/store'
 
-	const dispatch = createEventDispatcher()
 
-	export let name = 'VirtualKeyboard'
-	export let fontSize: VirtualKeyboard['fontSize'] = 24
-	export let fontFamily: VirtualKeyboard['fontFamily'] = 'Arial'
-	export let fontStyle: VirtualKeyboard['fontStyle'] = 'normal'
-	export let fontWeight: VirtualKeyboard['fontWeight'] = '600'
-	export let fontSizeInPixels: VirtualKeyboard['fontSizeInPixels'] = undefined
-	export let fontOffset: VirtualKeyboard['fontOffset'] = undefined
-	export let paddingBottom: VirtualKeyboard['paddingBottom'] = '0px'
-	export let paddingTop: VirtualKeyboard['paddingTop'] = '0px'
-	export let paddingLeft: VirtualKeyboard['paddingLeft'] = '0px'
-	export let paddingRight: VirtualKeyboard['paddingRight'] = '0px'
-	export let top: VirtualKeyboard['top'] = 0
-	export let left: VirtualKeyboard['left'] = 0
-	export let width: number | string = 1
-	export let height: number | string = 1
-	export let isVertical = true
-	export let defaultButtonWidth = '40px'
-	export let defaultButtonHeight = '40px'
-	export let defaultButtonPaddingLeft = '2px'
-	export let defaultButtonPaddingRight = '2px'
-	export let defaultButtonPaddingTop = '2px'
-	export let defaultButtonPaddingBottom = '2px'
-	export let defaultButtonColor = '#DDD'
-	export let defaultButtonBackground = '#070707'
-	export let keyRows: Array<
-		Array<string> | { vals: Array<string>; propertySets?: Array<KeyPropertySet> }
-	> = undefined
 
 	const parent = getContext<Writable<AdvancedDynamicTexture>>('gui')
 	const grid = getContext<Writable<Grid>>('grid')
-	/**
-	 * only applicable if the parent is a Grid
-	 */
-	export let row = 0
-	/**
-	 * only applicable if the parent is a Grid
-	 */
-	export let column = 0
+	
+	
 
-	export let guiElement = new VirtualKeyboard(name)
 
 	onMount(() => {
 		try {
@@ -64,7 +31,7 @@
 			}
 
 			keyRows?.forEach(row => {
-				if (typeof row[0] !== 'string') {
+				if (typeof (row as Array<string>)[0] !== 'string') {
 					const casted = row as { vals: Array<string>; propertySets?: Array<KeyPropertySet> }
 
 					guiElement.addKeysRow(casted.vals, casted.propertySets)
@@ -77,7 +44,7 @@
 			})
 
 			guiElement.onKeyPressObservable.add(value => {
-				dispatch('keyPress', value)
+				onkeyPress?.(value)
 			})
 		} catch (error) {
 			console.error(error)
@@ -93,56 +60,146 @@
 		guiElement.dispose()
 	})
 
-	export let onPointerUp: (eventData: Vector2WithInfo, eventState: EventState) => void = undefined
-	$: if (onPointerUp) {
-		guiElement.onPointerUpObservable.add(onPointerUp)
-	}
-	export let onPointerDown: (eventData: Vector2WithInfo, eventState: EventState) => void = undefined
-	$: if (onPointerDown) {
-		guiElement.onPointerDownObservable.add(onPointerUp)
-	}
-	export let onPointerClick: (eventData: Vector2WithInfo, eventState: EventState) => void =
-		undefined
-	$: if (onPointerClick) {
-		guiElement.onPointerClickObservable.add(onPointerUp)
-	}
-	export let onPointerEnter: (eventData: Control, eventState: EventState) => void = undefined
-	$: if (onPointerEnter) {
-		guiElement.onPointerEnterObservable.add(onPointerEnter)
-	}
-	export let onPointerOut: (eventData: Control, eventState: EventState) => void = undefined
-	$: if (onPointerOut) {
-		guiElement.onPointerOutObservable.add(onPointerOut)
-	}
-	export let onPointerMove: (eventData: Vector2, eventState: EventState) => void = undefined
-	$: if (onPointerMove) {
-		guiElement.onPointerMoveObservable.add(onPointerMove)
+	interface Props {
+		onkeyPress?: (value: string) => void;
+		name?: string;
+		fontSize?: VirtualKeyboard['fontSize'];
+		fontFamily?: VirtualKeyboard['fontFamily'];
+		fontStyle?: VirtualKeyboard['fontStyle'];
+		fontWeight?: VirtualKeyboard['fontWeight'];
+		fontSizeInPixels?: VirtualKeyboard['fontSizeInPixels'];
+		fontOffset?: VirtualKeyboard['fontOffset'];
+		paddingBottom?: VirtualKeyboard['paddingBottom'];
+		paddingTop?: VirtualKeyboard['paddingTop'];
+		paddingLeft?: VirtualKeyboard['paddingLeft'];
+		paddingRight?: VirtualKeyboard['paddingRight'];
+		top?: VirtualKeyboard['top'];
+		left?: VirtualKeyboard['left'];
+		width?: number | string;
+		height?: number | string;
+		isVertical?: boolean;
+		defaultButtonWidth?: string;
+		defaultButtonHeight?: string;
+		defaultButtonPaddingLeft?: string;
+		defaultButtonPaddingRight?: string;
+		defaultButtonPaddingTop?: string;
+		defaultButtonPaddingBottom?: string;
+		defaultButtonColor?: string;
+		defaultButtonBackground?: string;
+		keyRows?: Array<
+		Array<string> | { vals: Array<string>; propertySets?: Array<KeyPropertySet> }
+	>;
+		/**
+	 * only applicable if the parent is a Grid
+	 */
+		row?: number;
+		/**
+	 * only applicable if the parent is a Grid
+	 */
+		column?: number;
+		guiElement?: VirtualKeyboard;
+		onPointerUp?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerDown?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerClick?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerEnter?: (eventData: Control, eventState: EventState) => void;
+		onPointerOut?: (eventData: Control, eventState: EventState) => void;
+		onPointerMove?: (eventData: Vector2, eventState: EventState) => void;
 	}
 
-	$: if (guiElement) {
-		guiElement.fontFamily = fontFamily
-		guiElement.fontOffset = fontOffset
-		guiElement.fontSize = fontSize
-		guiElement.fontSizeInPixels = fontSizeInPixels
-		guiElement.fontStyle = fontStyle
-		guiElement.fontWeight = fontWeight
-		guiElement.name = name
-		guiElement.paddingBottom = paddingBottom
-		guiElement.paddingTop = paddingTop
-		guiElement.paddingLeft = paddingLeft
-		guiElement.paddingRight = paddingRight
-		guiElement.top = top
-		guiElement.left = left
-		guiElement.width = width
-		guiElement.height = height
-		guiElement.isVertical = isVertical
-		guiElement.defaultButtonWidth = defaultButtonWidth
-		guiElement.defaultButtonHeight = defaultButtonHeight
-		guiElement.defaultButtonPaddingLeft = defaultButtonPaddingLeft
-		guiElement.defaultButtonPaddingRight = defaultButtonPaddingRight
-		guiElement.defaultButtonPaddingTop = defaultButtonPaddingTop
-		guiElement.defaultButtonPaddingBottom = defaultButtonPaddingBottom
-		guiElement.defaultButtonColor = defaultButtonColor
-		guiElement.defaultButtonBackground = defaultButtonBackground
-	}
+	let {
+		onkeyPress = undefined,
+		name = 'VirtualKeyboard',
+		fontSize = 24,
+		fontFamily = 'Arial',
+		fontStyle = 'normal',
+		fontWeight = '600',
+		fontSizeInPixels = undefined,
+		fontOffset = undefined,
+		paddingBottom = '0px',
+		paddingTop = '0px',
+		paddingLeft = '0px',
+		paddingRight = '0px',
+		top = 0,
+		left = 0,
+		width = 1,
+		height = 1,
+		isVertical = true,
+		defaultButtonWidth = '40px',
+		defaultButtonHeight = '40px',
+		defaultButtonPaddingLeft = '2px',
+		defaultButtonPaddingRight = '2px',
+		defaultButtonPaddingTop = '2px',
+		defaultButtonPaddingBottom = '2px',
+		defaultButtonColor = '#DDD',
+		defaultButtonBackground = '#070707',
+		keyRows = undefined,
+		row = 0,
+		column = 0,
+		guiElement = $bindable(new VirtualKeyboard(name)),
+		onPointerUp = undefined,
+		onPointerDown = undefined,
+		onPointerClick = undefined,
+		onPointerEnter = undefined,
+		onPointerOut = undefined,
+		onPointerMove = undefined
+	}: Props = $props();
+
+	run(() => {
+		if (onPointerUp) {
+			guiElement.onPointerUpObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerDown) {
+			guiElement.onPointerDownObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerClick) {
+			guiElement.onPointerClickObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerEnter) {
+			guiElement.onPointerEnterObservable.add(onPointerEnter)
+		}
+	});
+	run(() => {
+		if (onPointerOut) {
+			guiElement.onPointerOutObservable.add(onPointerOut)
+		}
+	});
+	run(() => {
+		if (onPointerMove) {
+			guiElement.onPointerMoveObservable.add(onPointerMove)
+		}
+	});
+	run(() => {
+		if (guiElement) {
+			guiElement.fontFamily = fontFamily
+			guiElement.fontOffset = fontOffset
+			guiElement.fontSize = fontSize
+			guiElement.fontSizeInPixels = fontSizeInPixels
+			guiElement.fontStyle = fontStyle
+			guiElement.fontWeight = fontWeight
+			guiElement.name = name
+			guiElement.paddingBottom = paddingBottom
+			guiElement.paddingTop = paddingTop
+			guiElement.paddingLeft = paddingLeft
+			guiElement.paddingRight = paddingRight
+			guiElement.top = top
+			guiElement.left = left
+			guiElement.width = width
+			guiElement.height = height
+			guiElement.isVertical = isVertical
+			guiElement.defaultButtonWidth = defaultButtonWidth
+			guiElement.defaultButtonHeight = defaultButtonHeight
+			guiElement.defaultButtonPaddingLeft = defaultButtonPaddingLeft
+			guiElement.defaultButtonPaddingRight = defaultButtonPaddingRight
+			guiElement.defaultButtonPaddingTop = defaultButtonPaddingTop
+			guiElement.defaultButtonPaddingBottom = defaultButtonPaddingBottom
+			guiElement.defaultButtonColor = defaultButtonColor
+			guiElement.defaultButtonBackground = defaultButtonBackground
+		}
+	});
 </script>

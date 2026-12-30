@@ -21,7 +21,7 @@ To enable physics on an object, like a mesh or camera (IPhysicsEnabledObject) yo
 ### Example Code
 
 ```svelte
-<script lang="ts" context="module">
+<script lang="ts" module>
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'

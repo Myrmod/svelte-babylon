@@ -5,16 +5,27 @@
 	import type { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { UtilityLayerRenderer } from '@babylonjs/core/Rendering/utilityLayerRenderer'
 	import { getContext, onDestroy } from 'svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	const parent = getContext<Writable<RotationGizmo>>('RotationGizmo')
 
-	export let planeNormal: Vector3
-	export let color: Color3 = undefined
-	export let gizmoLayer: UtilityLayerRenderer = undefined
-	export let tessellation: number = undefined
-	export let useEulerRotation: boolean = undefined
-	export let thickness: number = undefined
+	interface Props {
+		planeNormal: Vector3;
+		color?: Color3;
+		gizmoLayer?: UtilityLayerRenderer;
+		tessellation?: number;
+		useEulerRotation?: boolean;
+		thickness?: number;
+	}
+
+	let {
+		planeNormal,
+		color = undefined,
+		gizmoLayer = undefined,
+		tessellation = undefined,
+		useEulerRotation = undefined,
+		thickness = undefined
+	}: Props = $props();
 
 	export const gizmo = new PlaneRotationGizmo(
 		planeNormal,

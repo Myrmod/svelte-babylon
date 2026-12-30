@@ -52,10 +52,10 @@ and performances.
 	let invertRefractionY = false
 	let backfaceCulling = false
 
-	$: ambient = Color3.FromHexString(ambientHex)
-	$: diffuse = Color3.FromHexString(diffuseHex)
-	$: emissive = Color3.FromHexString(emissiveHex)
-	$: specular = Color3.FromHexString(specularHex)
+	let ambient = $derived(Color3.FromHexString(ambientHex))
+	let diffuse = $derived(Color3.FromHexString(diffuseHex))
+	let emissive = $derived(Color3.FromHexString(emissiveHex))
+	let specular = $derived(Color3.FromHexString(specularHex))
 </script>
 
 <Canvas

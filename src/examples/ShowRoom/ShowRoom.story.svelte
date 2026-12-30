@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import type { ActionEvent } from '@babylonjs/core/Actions/actionEvent'
 	import type { ArcRotateCamera as ACamera } from '@babylonjs/core/Cameras/arcRotateCamera.js'
 	import type { FreeCamera as FCamera } from '@babylonjs/core/Cameras/freeCamera.js'
@@ -25,41 +27,47 @@
 	import GUI from './components/GUI/index.svelte'
 	import Platform from './components/Platform/index.svelte'
 
-	const platforms: Array<Writable<Mesh>> = []
-	let screens: Array<Writable<Mesh>> = []
+	const platforms: Array<Writable<Mesh>> = $state([])
+	let screens: Array<Writable<Mesh>> = $state([])
 
-	let arcCamera: Writable<ACamera>
-	let freeCamera: Writable<FCamera>
-	let useFreeCamera = false
-	let controlsAdded = false
-	$: if (!controlsAdded && freeCamera) {
-		$freeCamera.keysUp.push(87) // w
-		$freeCamera.keysLeft.push(65) // a
-		$freeCamera.keysDown.push(83) // s
-		$freeCamera.keysRight.push(68) // d
-		controlsAdded = true
-	}
+	let arcCamera: Writable<ACamera> = $state()
+	let freeCamera: Writable<FCamera> = $state()
+	let useFreeCamera = $state(false)
+	let controlsAdded = $state(false)
+	run(() => {
+		if (!controlsAdded && freeCamera) {
+			$freeCamera.keysUp.push(87) // w
+			$freeCamera.keysLeft.push(65) // a
+			$freeCamera.keysDown.push(83) // s
+			$freeCamera.keysRight.push(68) // d
+			controlsAdded = true
+		}
+	});
 
-	let scene: Writable<BScene>
+	let scene: Writable<BScene> = $state()
 
-	let customMesh: Writable<Mesh>
-	$: if ($customMesh && $scene) {
-		$scene.onBeforeRenderObservable.add(() => {
-			if ($scene.activeCamera) {
-				$customMesh.rotate(new Vector3(1, 1, 1), 0.005)
-			}
-		})
-	}
+	let customMesh: Writable<Mesh> = $state()
+	run(() => {
+		if ($customMesh && $scene) {
+			$scene.onBeforeRenderObservable.add(() => {
+				if ($scene.activeCamera) {
+					$customMesh.rotate(new Vector3(1, 1, 1), 0.005)
+				}
+			})
+		}
+	});
 
-	let shadowObjects: Array<Writable<Mesh>>
-	$: if (customMesh && screens?.length && platforms?.length) {
-		shadowObjects = [...platforms, ...screens].filter(v => v).concat(customMesh)
-	}
+	let shadowObjects: Array<Writable<Mesh>> = $state()
+	run(() => {
+		if (customMesh && screens?.length && platforms?.length) {
+			shadowObjects = [...platforms, ...screens].filter(v => v).concat(customMesh)
+		}
+	});
 
-	$: {
+	run(() => {
 		screens[0] = customMesh
 		screens = screens
-	}
+	});
 
 	let rotateToFacePickedFace: (
 		e: ActionEvent,
@@ -67,15 +75,17 @@
 		fps?: number,
 		totalFrames?: number,
 		onAnimationEnd?: any,
-	) => Promise<void>
+	) => Promise<void> = $state()
 
-	let videoTexture: Writable<VTexture>
-	let playVideo = false
-	$: if (playVideo && $videoTexture) {
-		$videoTexture.video.play()
-	} else if ($videoTexture) {
-		$videoTexture.video.pause()
-	}
+	let videoTexture: Writable<VTexture> = $state()
+	let playVideo = $state(false)
+	run(() => {
+		if (playVideo && $videoTexture) {
+			$videoTexture.video.play()
+		} else if ($videoTexture) {
+			$videoTexture.video.pause()
+		}
+	});
 </script>
 
 <Canvas
@@ -133,10 +143,13 @@
 			rotation={270}
 			name="Platform2 Image"
 		>
-			<StandardMaterial slot="screen-material">
-				<StandardTexture url="/assets/images/svelte-babylon.png" textureTarget="diffuseTexture" />
-				<StandardTexture url="/assets/images/svelte-babylon.png" textureTarget="specularTexture" />
-			</StandardMaterial>
+			<!-- screen-material snippet -->
+			{#snippet screenMaterial()}
+				<StandardMaterial>
+					<StandardTexture url="/assets/images/svelte-babylon.png" textureTarget="diffuseTexture" />
+					<StandardTexture url="/assets/images/svelte-babylon.png" textureTarget="specularTexture" />
+				</StandardMaterial>
+			{/snippet}
 		</Platform>
 		<!-- Text -->
 		<Platform
@@ -146,17 +159,19 @@
 			rotation={180}
 			name="Platform3 Text"
 		>
-			<TextPlane
-				slot="screen"
-				text="TextPlane"
-				planeOptions={{ width: 16 / 5.2, height: 9 / 5.2 }}
-				backgroundColor={'#ffffff'}
-				color={'#000000'}
-				fontSizeMultiplier={1}
-				sizeMultiplier={60}
-				position={new Vector3(0, 0, -0.13)}
-				checkCollisions
-			/>
+			<!-- screen snippet -->
+			{#snippet screenContent()}
+				<TextPlane
+					text="TextPlane"
+					planeOptions={{ width: 16 / 5.2, height: 9 / 5.2 }}
+					backgroundColor={'#ffffff'}
+					color={'#000000'}
+					fontSizeMultiplier={1}
+					sizeMultiplier={60}
+					position={new Vector3(0, 0, -0.13)}
+					checkCollisions
+				/>
+			{/snippet}
 		</Platform>
 		<!-- Video -->
 		<Platform
@@ -166,17 +181,19 @@
 			rotation={90}
 			name="Platform4 Video"
 		>
-			<StandardMaterial
-				roughness={1}
-				emissiveColor={Color3.White()}
-				slot="screen-material"
-				specularColor={Color3.Black()}
-			>
-				<VideoTexture
-					bind:texture={videoTexture}
-					src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
-				/>
-			</StandardMaterial>
+			<!-- screen-material snippet -->
+			{#snippet screenMaterial()}
+				<StandardMaterial
+					roughness={1}
+					emissiveColor={Color3.White()}
+					specularColor={Color3.Black()}
+				>
+					<VideoTexture
+						bind:texture={videoTexture}
+						src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+					/>
+				</StandardMaterial>
+			{/snippet}
 		</Platform>
 		<!-- Base platform -->
 		<Disc

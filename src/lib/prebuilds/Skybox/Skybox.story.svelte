@@ -1,9 +1,9 @@
-<script lang="ts" context="module">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
-	import Skybox from '$lib/prebuilds/Skybox/index.svelte'
+<script lang="ts" module>
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
+	import Skybox from '#lib/prebuilds/Skybox/index.svelte'
 </script>
 
 <Canvas

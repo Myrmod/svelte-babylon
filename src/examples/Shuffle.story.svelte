@@ -1,5 +1,7 @@
 <script lang="ts">
-	import TextButton from '$lib/components/GUI/TextButton/index.svelte'
+	import { run } from 'svelte/legacy';
+
+	import TextButton from '#lib/components/GUI/TextButton/index.svelte'
 	import { Animation } from '@babylonjs/core/Animations/animation.js'
 	import { Color3 } from '@babylonjs/core/Maths/math.color'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -15,9 +17,9 @@
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { get, type Writable } from 'svelte/store'
 
-	let scene: Writable<BScene>
+	let scene: Writable<BScene> = $state()
 
-	let boxes: Array<Array<Writable<Mesh>>> = [[], [], []]
+	let boxes: Array<Array<Writable<Mesh>>> = $state([[], [], []])
 	const matrix = [
 		[
 			{ x: 0, y: 0 },
@@ -35,37 +37,39 @@
 			{ x: 2, y: 2 },
 		],
 	]
-	let newPositionMatrix: typeof matrix
+	let newPositionMatrix: typeof matrix = $state()
 
-	$: if ($scene && newPositionMatrix) {
-		boxes.forEach((row, i) => {
-			row.forEach((boxStore, j) => {
-				const box = get(boxStore)
-				if (!box) return
+	run(() => {
+		if ($scene && newPositionMatrix) {
+			boxes.forEach((row, i) => {
+				row.forEach((boxStore, j) => {
+					const box = get(boxStore)
+					if (!box) return
 
-				const anim = new Animation(
-					`Box-${i}-${j}`,
-					'position',
-					100,
-					Animation.ANIMATIONTYPE_VECTOR3,
-				)
+					const anim = new Animation(
+						`Box-${i}-${j}`,
+						'position',
+						100,
+						Animation.ANIMATIONTYPE_VECTOR3,
+					)
 
-				anim.setKeys([
-					{
-						frame: 0,
-						value: new Vector3(box.position.x, box.position.y, 0),
-					},
-					{
-						frame: 100,
-						value: new Vector3(newPositionMatrix[i][j].x, newPositionMatrix[i][j].y, 0),
-					},
-				])
-				box.animations.push(anim)
+					anim.setKeys([
+						{
+							frame: 0,
+							value: new Vector3(box.position.x, box.position.y, 0),
+						},
+						{
+							frame: 100,
+							value: new Vector3(newPositionMatrix[i][j].x, newPositionMatrix[i][j].y, 0),
+						},
+					])
+					box.animations.push(anim)
 
-				$scene.beginAnimation(box, 0, 100, false, 1)
+					$scene.beginAnimation(box, 0, 100, false, 1)
+				})
 			})
-		})
-	}
+		}
+	});
 
 	function shuffle<T>(array: Array<T>): Array<T> {
 		let currentIndex = array.length

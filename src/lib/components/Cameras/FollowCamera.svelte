@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import { FollowCamera } from '@babylonjs/core/Cameras/followCamera.js'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh.js'
@@ -13,14 +15,26 @@
 		throw new Error('FollowCamera requires a parent of AbstractMesh')
 	}
 
-	export let name: string = 'FollowCamera'
-	export let position = Vector3.Zero()
-	export let speed = 1
-	export let setActiveOnSceneIfNoneActive = true
-	export let disableControl = false
+	interface Props {
+		camera?: Writable<FollowCamera>;
+		name?: string;
+		position?: any;
+		speed?: number;
+		setActiveOnSceneIfNoneActive?: boolean;
+		disableControl?: boolean;
+	}
+
+	let {
+		camera = $bindable(),
+		name = 'FollowCamera',
+		position = Vector3.Zero(),
+		speed = 1,
+		setActiveOnSceneIfNoneActive = true,
+		disableControl = false
+	}: Props = $props();
 	export const getFacingDirection = () =>
 		Vector3.Normalize($camera.target.subtract($camera.position))
-	export const camera = writable(new FollowCamera(name, position, $scene, $parent))
+	camera = writable(new FollowCamera(name, position, $scene, $parent))
 	setContext('camera', camera)
 
 	onMount(() => {
@@ -37,19 +51,23 @@
 		$camera.dispose()
 	})
 
-	$: if ($camera) {
-		if (disableControl) {
-			$camera.detachControl()
-		} else {
-			$camera.attachControl()
+	run(() => {
+		if ($camera) {
+			if (disableControl) {
+				$camera.detachControl()
+			} else {
+				$camera.attachControl()
+			}
+
+			$camera.speed = speed
 		}
+	});
 
-		$camera.speed = speed
-	}
-
-	$: if ($camera === $scene.activeCamera) {
-		$camera.attachControl(false)
-	}
+	run(() => {
+		if ($camera === $scene.activeCamera) {
+			$camera.attachControl(false)
+		}
+	});
 
 	if (setActiveOnSceneIfNoneActive) {
 		$scene.activeCamera = $camera

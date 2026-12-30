@@ -1,12 +1,14 @@
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { run } from 'svelte/legacy';
+
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js'
 	import { CubeTexture } from '@babylonjs/core/Materials/Textures/cubeTexture.js'
 	import { Texture } from '@babylonjs/core/Materials/Textures/texture.js'
 	import type { Scene } from '@babylonjs/core/scene'
 	import type { Nullable } from '@babylonjs/core/types'
 	import { getContext, onDestroy, onMount } from 'svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	const scene = getContext<Writable<Scene>>('scene')
 	const parent = getContext<Writable<StandardMaterial>>('material')
@@ -15,8 +17,10 @@
 		throw new Error('CubeTexture requires a parent of StandardMaterial')
 	}
 
-	export let rootUrl = '/'
-	export let textureTarget:
+
+	interface Props {
+		rootUrl?: string;
+		textureTarget?: 
 		| 'ambientTexture'
 		| 'bumpTexture'
 		| 'diffuseTexture'
@@ -25,25 +29,49 @@
 		| 'opacityTexture'
 		| 'reflectionTexture'
 		| 'refractionTexture'
-		| 'specularTexture' = 'reflectionTexture'
-	export let noMipmap: boolean = undefined
-	export let invertZ: boolean = undefined
-	export let onLoad: Nullable<() => void> = undefined
-	export let onError: Nullable<(message: string, exception: any) => void> = undefined
-	export let format: number = undefined
-	export let extensions: Array<string> = undefined
-	export let files: Array<string> = undefined
-	export let prefiltered: boolean = undefined
-	export let forcedExtension: any = undefined
-	export let createPolynomoals: boolean = undefined
-	export let lodScale: number = undefined
-	export let lodOffset: number = undefined
-	export let loaderOptions: any = undefined
+		| 'specularTexture';
+		noMipmap?: boolean;
+		invertZ?: boolean;
+		onLoad?: Nullable<() => void>;
+		onError?: Nullable<(message: string, exception: any) => void>;
+		format?: number;
+		extensions?: Array<string>;
+		files?: Array<string>;
+		prefiltered?: boolean;
+		forcedExtension?: any;
+		createPolynomoals?: boolean;
+		lodScale?: number;
+		lodOffset?: number;
+		loaderOptions?: any;
+		wrapR?: number;
+		wrapU?: number;
+		wrapV?: number;
+		coordinatesMode?: number;
+		children?: import('svelte').Snippet;
+	}
 
-	export let wrapR = 1
-	export let wrapU = 1
-	export let wrapV = 1
-	export let coordinatesMode: number = Texture.EXPLICIT_MODE
+	let {
+		rootUrl = '/',
+		textureTarget = 'reflectionTexture',
+		noMipmap = undefined,
+		invertZ = undefined,
+		onLoad = undefined,
+		onError = undefined,
+		format = undefined,
+		extensions = undefined,
+		files = undefined,
+		prefiltered = undefined,
+		forcedExtension = undefined,
+		createPolynomoals = undefined,
+		lodScale = undefined,
+		lodOffset = undefined,
+		loaderOptions = undefined,
+		wrapR = 1,
+		wrapU = 1,
+		wrapV = 1,
+		coordinatesMode = Texture.EXPLICIT_MODE,
+		children
+	}: Props = $props();
 
 	export const texture = createReactiveContext(
 		'texture',
@@ -74,13 +102,15 @@
 		$texture.dispose()
 	})
 
-	$: if ($texture && $parent && $parent[textureTarget]) {
-		$texture.wrapR = wrapR
-		$texture.wrapU = wrapU
-		$texture.wrapV = wrapV
-		$texture.invertZ = invertZ
-		$texture.coordinatesMode = coordinatesMode
-	}
+	run(() => {
+		if ($texture && $parent && $parent[textureTarget]) {
+			$texture.wrapR = wrapR
+			$texture.wrapU = wrapU
+			$texture.wrapV = wrapV
+			$texture.invertZ = invertZ
+			$texture.coordinatesMode = coordinatesMode
+		}
+	});
 </script>
 
-<slot />
+{@render children?.()}

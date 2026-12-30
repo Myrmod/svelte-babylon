@@ -20,6 +20,8 @@ The Screen component allows you to create a flying static plane on which, via a 
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -32,29 +34,31 @@ The Screen component allows you to create a flying static plane on which, via a 
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 	import type { Scene as BScene } from '@babylonjs/core/scene'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 
-	let scene: Writable<BScene>
-	let addedOnBeforeRenderObservable = false
-	$: if (object && $scene && !addedOnBeforeRenderObservable) {
-		$scene.onBeforeRenderObservable.add(() => {
-			$object.rotate(Vector3.Up(), 0.01)
-		})
-		addedOnBeforeRenderObservable = true
-	}
+	let scene: Writable<BScene> = $state()
+	let addedOnBeforeRenderObservable = $state(false)
+	run(() => {
+		if (object && $scene && !addedOnBeforeRenderObservable) {
+			$scene.onBeforeRenderObservable.add(() => {
+				$object.rotate(Vector3.Up(), 0.01)
+			})
+			addedOnBeforeRenderObservable = true
+		}
+	});
 
-	let mainCamera: Writable<ACamera>
+	let mainCamera: Writable<ACamera> = $state()
 	let showScreen = true
 </script>
 

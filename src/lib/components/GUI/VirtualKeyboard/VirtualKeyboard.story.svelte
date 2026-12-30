@@ -1,16 +1,16 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import GUI from '$lib/components/GUI/index.svelte'
-	import TextBlock from '$lib/components/GUI/TextBlock/index.svelte'
-	import VirtualKeyboard from '$lib/components/GUI/VirtualKeyboard/index.svelte'
-	import DirectionalLight from '$lib/components/Lights/DirectionalLight/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import GUI from '#lib/components/GUI/index.svelte'
+	import TextBlock from '#lib/components/GUI/TextBlock/index.svelte'
+	import VirtualKeyboard from '#lib/components/GUI/VirtualKeyboard/index.svelte'
+	import DirectionalLight from '#lib/components/Lights/DirectionalLight/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 
-	let text = 'Hello VirtualKeyboard'
-	function handleKeyboardInput({ detail }: { detail: string }) {
+	let text = $state('Hello VirtualKeyboard')
+	function handleKeyboardInput(detail: string) {
 		if (detail === '\u2190') {
 			text = text.substring(0, text.length - 1)
 			return
@@ -37,7 +37,7 @@
 		<GUI>
 			<TextBlock {text} />
 			<VirtualKeyboard
-				on:keyPress={handleKeyboardInput}
+				onkeyPress={handleKeyboardInput}
 				defaultButtonBackground="darkred"
 				keyRows={[
 					['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '\u2190'],

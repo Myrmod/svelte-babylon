@@ -1,11 +1,11 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import StandardMaterial from '$lib/components/Materials/StandardMaterial/index.svelte'
-	import TiledPlane from '$lib/components/Objects/TiledPlane/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
-	import StandardTexture from '$lib/components/Textures/StandardTexture/index.svelte'
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import StandardMaterial from '#lib/components/Materials/StandardMaterial/index.svelte'
+	import TiledPlane from '#lib/components/Objects/TiledPlane/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
+	import StandardTexture from '#lib/components/Textures/StandardTexture/index.svelte'
 	import { Color3 } from '@babylonjs/core/Maths/math.color.js'
 	import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 </script>

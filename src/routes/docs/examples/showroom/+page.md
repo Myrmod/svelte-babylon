@@ -49,40 +49,45 @@ The whole code can be found [here](https://github.com/Myrmod/svelte-babylon/tree
 	import Platform from './components/Platform/index.svelte'
 
 	const platforms: Array<Writable<Mesh>> = []
-	let screens: Array<Writable<Mesh>> = []
+	let screens: Array<Writable<Mesh>> = $state([])
 
-	let arcCamera: Writable<ACamera>
-	let freeCamera: Writable<FCamera>
-	let useFreeCamera = false
+	let arcCamera: Writable<ACamera> = $state()
+	let freeCamera: Writable<FCamera> = $state()
+	let useFreeCamera = $state(false)
 	let controlsAdded = false
-	$: if (!controlsAdded && freeCamera) {
-		$freeCamera.keysUp.push(87) // w
-		$freeCamera.keysLeft.push(65) // a
-		$freeCamera.keysDown.push(83) // s
-		$freeCamera.keysRight.push(68) // d
-		controlsAdded = true
-	}
+	$effect(() => {
+		if (!controlsAdded && freeCamera) {
+			$freeCamera.keysUp.push(87) // w
+			$freeCamera.keysLeft.push(65) // a
+			$freeCamera.keysDown.push(83) // s
+			$freeCamera.keysRight.push(68) // d
+			controlsAdded = true
+		}
+	})
 
-	let scene: Writable<BScene>
+	let scene: Writable<BScene> = $state()
 
-	let customMesh: Writable<Mesh>
-	$: if ($customMesh && $scene) {
-		$scene.onBeforeRenderObservable.add(() => {
-			if ($scene.activeCamera) {
-				$customMesh.rotate(new Vector3(1, 1, 1), 0.005)
-			}
-		})
-	}
+	let customMesh: Writable<Mesh> = $state()
+	$effect(() => {
+		if ($customMesh && $scene) {
+			$scene.onBeforeRenderObservable.add(() => {
+				if ($scene.activeCamera) {
+					$customMesh.rotate(new Vector3(1, 1, 1), 0.005)
+				}
+			})
+		}
+	})
 
-	let shadowObjects: Array<Writable<Mesh>>
-	$: if (customMesh && screens?.length && platforms?.length) {
-		shadowObjects = [...platforms, ...screens].filter(v => v).concat(customMesh)
-	}
+	let shadowObjects: Array<Writable<Mesh>> = $state()
+	$effect(() => {
+		if (customMesh && screens?.length && platforms?.length) {
+			shadowObjects = [...platforms, ...screens].filter(v => v).concat(customMesh)
+		}
+	})
 
-	$: {
+	$effect(() => {
 		screens[0] = customMesh
-		screens = screens
-	}
+	})
 
 	let rotateToFacePickedFace: (
 		e: ActionEvent,
@@ -90,14 +95,15 @@ The whole code can be found [here](https://github.com/Myrmod/svelte-babylon/tree
 		fps?: number,
 		totalFrames?: number,
 		onAnimationEnd?: any,
-	) => Promise<void>
+	) => Promise<void> = $state()
 
-	let videoTexture: Writable<VTexture>
-	let playVideo = false
-	$: if (playVideo && $videoTexture) {
-		$videoTexture.video.play()
-	} else if ($videoTexture) {
-		$videoTexture.video.pause()
+	let videoTexture: Writable<VTexture> = $state()
+	let playVideo = $state(false)
+	$effect(() => {
+		if (playVideo && $videoTexture) {
+			$videoTexture.video.play()
+		} else if ($videoTexture) {
+			$videoTexture.video.pause()
 	}
 </script>
 
@@ -157,10 +163,12 @@ The whole code can be found [here](https://github.com/Myrmod/svelte-babylon/tree
 			rotation={270}
 			name="Platform2 Image"
 		>
-			<StandardMaterial slot="screen-material">
-				<StandardTexture url="/assets/images/svelte-babylon.png" textureTarget="diffuseTexture" />
-				<StandardTexture url="/assets/images/svelte-babylon.png" textureTarget="specularTexture" />
-			</StandardMaterial>
+			{#snippet screenMaterial()}
+				<StandardMaterial>
+					<StandardTexture url="/assets/images/svelte-babylon.png" textureTarget="diffuseTexture" />
+					<StandardTexture url="/assets/images/svelte-babylon.png" textureTarget="specularTexture" />
+				</StandardMaterial>
+			{/snippet}
 		</Platform>
 		<!-- Text -->
 		<Platform
@@ -170,17 +178,18 @@ The whole code can be found [here](https://github.com/Myrmod/svelte-babylon/tree
 			rotation={180}
 			name="Platform3 Text"
 		>
-			<TextPlane
-				slot="screen"
-				text="TextPlane"
-				planeOptions={{ width: 16 / 5.2, height: 9 / 5.2 }}
-				backgroundColor={'#ffffff'}
-				color={'#000000'}
-				fontSizeMultiplier={1}
-				sizeMultiplier={60}
-				position={new Vector3(0, 0, -0.13)}
-				checkCollisions
-			/>
+			{#snippet screenContent()}
+				<TextPlane
+					text="TextPlane"
+					planeOptions={{ width: 16 / 5.2, height: 9 / 5.2 }}
+					backgroundColor={'#ffffff'}
+					color={'#000000'}
+					fontSizeMultiplier={1}
+					sizeMultiplier={60}
+					position={new Vector3(0, 0, -0.13)}
+					checkCollisions
+				/>
+			{/snippet}
 		</Platform>
 		<!-- Video -->
 		<Platform
@@ -190,17 +199,18 @@ The whole code can be found [here](https://github.com/Myrmod/svelte-babylon/tree
 			rotation={90}
 			name="Platform4 Video"
 		>
-			<StandardMaterial
-				roughness={1}
-				emissiveColor={Color3.White()}
-				slot="screen-material"
-				specularColor={Color3.Black()}
-			>
-				<VideoTexture
-					bind:texture={videoTexture}
-					src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
-				/>
-			</StandardMaterial>
+			{#snippet screenMaterial()}
+				<StandardMaterial
+					roughness={1}
+					emissiveColor={Color3.White()}
+					specularColor={Color3.Black()}
+				>
+					<VideoTexture
+						bind:texture={videoTexture}
+						src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+					/>
+				</StandardMaterial>
+			{/snippet}
 		</Platform>
 		<!-- Base platform -->
 		<Disc

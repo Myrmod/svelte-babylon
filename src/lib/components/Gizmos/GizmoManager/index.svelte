@@ -1,23 +1,38 @@
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { run } from 'svelte/legacy';
+
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import { GizmoManager } from '@babylonjs/core/Gizmos/gizmoManager.js'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 	import type { UtilityLayerRenderer } from '@babylonjs/core/Rendering/utilityLayerRenderer'
 	import type { Scene } from '@babylonjs/core/scene.js'
 	import { getContext, onDestroy, onMount } from 'svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	const scene = getContext<Writable<Scene>>('scene')
 	const parent = getContext<Writable<Mesh>>('object')
 
-	export let thickness: number = undefined
-	export let utilityLayer: UtilityLayerRenderer = undefined
-	export let keepDepthUtilityLayer: UtilityLayerRenderer = undefined
-	export let positionGizmoEnabled = true
-	export let rotationGizmoEnabled = true
-	export let scaleGizmoEnabled = true
-	export let boundingBoxGizmoEnabled = true
-	export let usePointerToAttachGizmos = false
+	interface Props {
+		thickness?: number;
+		utilityLayer?: UtilityLayerRenderer;
+		keepDepthUtilityLayer?: UtilityLayerRenderer;
+		positionGizmoEnabled?: boolean;
+		rotationGizmoEnabled?: boolean;
+		scaleGizmoEnabled?: boolean;
+		boundingBoxGizmoEnabled?: boolean;
+		usePointerToAttachGizmos?: boolean;
+	}
+
+	let {
+		thickness = undefined,
+		utilityLayer = undefined,
+		keepDepthUtilityLayer = undefined,
+		positionGizmoEnabled = true,
+		rotationGizmoEnabled = true,
+		scaleGizmoEnabled = true,
+		boundingBoxGizmoEnabled = true,
+		usePointerToAttachGizmos = false
+	}: Props = $props();
 
 	export const gizmo = createReactiveContext(
 		'gizmo',
@@ -42,11 +57,13 @@
 		$gizmo.dispose()
 	})
 
-	$: if ($gizmo) {
-		$gizmo.positionGizmoEnabled = positionGizmoEnabled
-		$gizmo.rotationGizmoEnabled = rotationGizmoEnabled
-		$gizmo.scaleGizmoEnabled = scaleGizmoEnabled
-		$gizmo.boundingBoxGizmoEnabled = boundingBoxGizmoEnabled
-		$gizmo.usePointerToAttachGizmos = usePointerToAttachGizmos
-	}
+	run(() => {
+		if ($gizmo) {
+			$gizmo.positionGizmoEnabled = positionGizmoEnabled
+			$gizmo.rotationGizmoEnabled = rotationGizmoEnabled
+			$gizmo.scaleGizmoEnabled = scaleGizmoEnabled
+			$gizmo.boundingBoxGizmoEnabled = boundingBoxGizmoEnabled
+			$gizmo.usePointerToAttachGizmos = usePointerToAttachGizmos
+		}
+	});
 </script>

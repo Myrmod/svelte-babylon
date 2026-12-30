@@ -2,7 +2,9 @@
 An implementation of https://doc.babylonjs.com/divingDeeper/webXR/webXRExperienceHelpers
  -->
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { run } from 'svelte/legacy';
+
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import type {
 		AbstractMesh,
 		WebXRDefaultExperience,
@@ -18,24 +20,61 @@ An implementation of https://doc.babylonjs.com/divingDeeper/webXR/webXRExperienc
 	import { getContext, onMount } from 'svelte'
 	import type { Writable } from 'svelte/store'
 
-	// settings
-	export let sceneOptions: SceneOptions = undefined
-	export let clearColor: Color4 | Color3 = new Color4(0, 0, 0)
-	export let gravity = new Vector3(0, -9.81, 0)
-	export let collisionsEnabled = false
-	export let physicsEnabled = false
-	export let autoClear = true
-	export let inactive = false
-	export let updateCameras = true
-	export let ignoreAnimations = false
-	export let physicsPlugin: AmmoJSPluginType | CannonJSPluginType | OimoJSPluginType = undefined
-	/**
-	 * since we're using es6 modules we have to deal with side effects. The property "animationsEnabled" is usually required if you want to use animations in your scene. Some components are able to catch the potential error though.
-	 */
-	export let animationsEnabled = false
+	
+	
 
 	const engine = getContext<Writable<Engine>>('engine')
-	export let scene = createReactiveContext('scene', new Scene($engine, sceneOptions))
+
+	interface Props {
+		// settings
+		sceneOptions?: SceneOptions;
+		clearColor?: Color4 | Color3;
+		gravity?: any;
+		collisionsEnabled?: boolean;
+		physicsEnabled?: boolean;
+		autoClear?: boolean;
+		inactive?: boolean;
+		updateCameras?: boolean;
+		ignoreAnimations?: boolean;
+		physicsPlugin?: AmmoJSPluginType | CannonJSPluginType | OimoJSPluginType;
+		/**
+	 * since we're using es6 modules we have to deal with side effects. The property "animationsEnabled" is usually required if you want to use animations in your scene. Some components are able to catch the potential error though.
+	 */
+		animationsEnabled?: boolean;
+		scene?: Writable<Scene>;
+		xrHelper?: any;
+		options?: WebXRDefaultExperienceOptions;
+		// handle floor meshes
+		floorMeshes?: Array<AbstractMesh>;
+		// handle blocker meshes
+		blockerMeshes?: Array<AbstractMesh>;
+		// handle snap points
+		snapPoints?: Array<Vector3>;
+		children?: import('svelte').Snippet;
+	}
+
+	let {
+		sceneOptions = undefined,
+		clearColor = new Color4(0, 0, 0),
+		gravity = new Vector3(0, -9.81, 0),
+		collisionsEnabled = false,
+		physicsEnabled = false,
+		autoClear = true,
+		inactive = false,
+		updateCameras = true,
+		ignoreAnimations = false,
+		physicsPlugin = $bindable(undefined),
+		animationsEnabled = false,
+		scene = $bindable(),
+		xrHelper = createReactiveContext<WebXRDefaultExperience>('xrHelper', undefined),
+		options = undefined,
+		floorMeshes = undefined,
+		blockerMeshes = undefined,
+		snapPoints = undefined,
+		children
+	}: Props = $props();
+
+	scene ??= createReactiveContext('scene', new Scene($engine, sceneOptions))
 	$scene.onBeforeRenderObservable.add((_scene, event) => {
 		if (!$scene.activeCamera) {
 			event.skipNextObservers = true
@@ -43,8 +82,6 @@ An implementation of https://doc.babylonjs.com/divingDeeper/webXR/webXRExperienc
 	})
 	$scene.physicsEnabled = false
 
-	export let xrHelper = createReactiveContext<WebXRDefaultExperience>('xrHelper', undefined)
-	export let options: WebXRDefaultExperienceOptions = undefined
 	onMount(async () => {
 		try {
 			// polyfill
@@ -52,8 +89,8 @@ An implementation of https://doc.babylonjs.com/divingDeeper/webXR/webXRExperienc
 				if (navigator.xr) {
 					return resolve()
 				}
-				if (window.WebXRPolyfill) {
-					new WebXRPolyfill()
+				if ((window as any).WebXRPolyfill) {
+					new (window as any).WebXRPolyfill()
 					return resolve()
 				} else {
 					const url = 'https://cdn.jsdelivr.net/npm/webxr-polyfill@latest/build/webxr-polyfill.js'
@@ -61,7 +98,7 @@ An implementation of https://doc.babylonjs.com/divingDeeper/webXR/webXRExperienc
 					s.src = url
 					document.head.appendChild(s)
 					s.onload = () => {
-						new WebXRPolyfill()
+						new (window as any).WebXRPolyfill()
 						resolve()
 					}
 				}
@@ -91,97 +128,110 @@ An implementation of https://doc.babylonjs.com/divingDeeper/webXR/webXRExperienc
 		}
 	})
 
-	// handle floor meshes
-	export let floorMeshes: Array<AbstractMesh> = undefined
+	
 	export const activeFloorMeshes: Array<AbstractMesh> = []
-	let floorMeshesToRemove: Array<AbstractMesh> = []
-	$: if ($xrHelper?.baseExperience) {
-		floorMeshes?.forEach(floorMesh => {
-			if (activeFloorMeshes.includes(floorMesh)) {
-				return
-			}
-			activeFloorMeshes.push(floorMesh)
-			$xrHelper.teleportation.addFloorMesh(floorMesh)
-		})
-		floorMeshesToRemove = activeFloorMeshes.filter(
-			activeFloorMesh => !floorMeshes?.includes(activeFloorMesh),
-		)
-	}
-	$: if ($xrHelper?.baseExperience && floorMeshesToRemove.length) {
-		floorMeshesToRemove.forEach(floorMesh => $xrHelper.teleportation.removeFloorMesh(floorMesh))
-		floorMeshesToRemove = []
-	}
+	let floorMeshesToRemove: Array<AbstractMesh> = $state([])
 
-	// handle blocker meshes
-	export let blockerMeshes: Array<AbstractMesh> = undefined
+	
 	export const activeBlockerMeshes: Array<AbstractMesh> = []
-	let blockerMeshesToRemove: Array<AbstractMesh> = []
-	$: if ($xrHelper?.baseExperience) {
-		blockerMeshes?.forEach(blockerMesh => {
-			if (activeBlockerMeshes.includes(blockerMesh)) {
-				return
-			}
-			activeBlockerMeshes.push(blockerMesh)
-			$xrHelper.teleportation.addBlockerMesh(blockerMesh)
-		})
-		blockerMeshesToRemove = activeBlockerMeshes.filter(
-			activeBlockerMesh => !blockerMeshes?.includes(activeBlockerMesh),
-		)
-	}
-	$: if ($xrHelper?.baseExperience && blockerMeshesToRemove.length) {
-		blockerMeshesToRemove.forEach(blockerMesh =>
-			$xrHelper.teleportation.removeBlockerMesh(blockerMesh),
-		)
-		blockerMeshesToRemove = []
-	}
+	let blockerMeshesToRemove: Array<AbstractMesh> = $state([])
 
-	// handle snap points
-	export let snapPoints: Array<Vector3> = undefined
+	
 	export const activeSnapPoints: Array<Vector3> = []
-	let snapPointsToRemove: Array<Vector3> = []
-	$: if ($xrHelper?.baseExperience) {
-		snapPoints?.forEach(snapPoint => {
-			if (activeSnapPoints.includes(snapPoint)) {
-				return
-			}
-			activeSnapPoints.push(snapPoint)
-			$xrHelper.teleportation.addSnapPoint(snapPoint)
-		})
-		snapPointsToRemove = activeSnapPoints.filter(
-			activeBlockerMesh => !snapPoints?.includes(activeBlockerMesh),
-		)
-	}
-	$: if ($xrHelper?.baseExperience && snapPointsToRemove.length) {
-		snapPointsToRemove.forEach(snapPoint => $xrHelper.teleportation.removeSnapPoint(snapPoint))
-		snapPointsToRemove = []
-	}
+	let snapPointsToRemove: Array<Vector3> = $state([])
 
-	// general stuff
-	$: if ($scene && $scene.cameras.length) {
-		$scene.clearColor =
-			clearColor instanceof Color3
-				? new Color4(clearColor.r, clearColor.g, clearColor.b, 1)
-				: clearColor
-		$scene.gravity = gravity
-		$scene.collisionsEnabled = collisionsEnabled
-		$scene.autoClear = autoClear
 
-		if (gravity && physicsPlugin && physicsEnabled) {
-			$scene.enablePhysics($scene.gravity, physicsPlugin)
-			$scene.physicsEnabled = true
+	run(() => {
+		if ($xrHelper?.baseExperience) {
+			floorMeshes?.forEach(floorMesh => {
+				if (activeFloorMeshes.includes(floorMesh)) {
+					return
+				}
+				activeFloorMeshes.push(floorMesh)
+				$xrHelper.teleportation.addFloorMesh(floorMesh)
+			})
+			floorMeshesToRemove = activeFloorMeshes.filter(
+				activeFloorMesh => !floorMeshes?.includes(activeFloorMesh),
+			)
 		}
-	}
+	});
+	run(() => {
+		if ($xrHelper?.baseExperience && floorMeshesToRemove.length) {
+			floorMeshesToRemove.forEach(floorMesh => $xrHelper.teleportation.removeFloorMesh(floorMesh))
+			floorMeshesToRemove = []
+		}
+	});
+	run(() => {
+		if ($xrHelper?.baseExperience) {
+			blockerMeshes?.forEach(blockerMesh => {
+				if (activeBlockerMeshes.includes(blockerMesh)) {
+					return
+				}
+				activeBlockerMeshes.push(blockerMesh)
+				$xrHelper.teleportation.addBlockerMesh(blockerMesh)
+			})
+			blockerMeshesToRemove = activeBlockerMeshes.filter(
+				activeBlockerMesh => !blockerMeshes?.includes(activeBlockerMesh),
+			)
+		}
+	});
+	run(() => {
+		if ($xrHelper?.baseExperience && blockerMeshesToRemove.length) {
+			blockerMeshesToRemove.forEach(blockerMesh =>
+				$xrHelper.teleportation.removeBlockerMesh(blockerMesh),
+			)
+			blockerMeshesToRemove = []
+		}
+	});
+	run(() => {
+		if ($xrHelper?.baseExperience) {
+			snapPoints?.forEach(snapPoint => {
+				if (activeSnapPoints.includes(snapPoint)) {
+					return
+				}
+				activeSnapPoints.push(snapPoint)
+				$xrHelper.teleportation.addSnapPoint(snapPoint)
+			})
+			snapPointsToRemove = activeSnapPoints.filter(
+				activeBlockerMesh => !snapPoints?.includes(activeBlockerMesh),
+			)
+		}
+	});
+	run(() => {
+		if ($xrHelper?.baseExperience && snapPointsToRemove.length) {
+			snapPointsToRemove.forEach(snapPoint => $xrHelper.teleportation.removeSnapPoint(snapPoint))
+			snapPointsToRemove = []
+		}
+	});
+	// general stuff
+	run(() => {
+		if ($scene && $scene.cameras.length) {
+			$scene.clearColor =
+				clearColor instanceof Color3
+					? new Color4(clearColor.r, clearColor.g, clearColor.b, 1)
+					: clearColor
+			$scene.gravity = gravity
+			$scene.collisionsEnabled = collisionsEnabled
+			$scene.autoClear = autoClear
 
-	$: renderFunction = () => {
+			if (gravity && physicsPlugin && physicsEnabled) {
+				$scene.enablePhysics($scene.gravity, physicsPlugin)
+				$scene.physicsEnabled = true
+			}
+		}
+	});
+	let renderFunction = $derived(() => {
 		if ($scene.activeCamera) {
 			$scene.render(updateCameras, ignoreAnimations)
 		}
-	}
-	$: if ($engine) {
-		inactive ? $engine.stopRenderLoop(renderFunction) : $engine.runRenderLoop(renderFunction)
-	}
+	})
+	run(() => {
+		if ($engine) {
+			inactive ? $engine.stopRenderLoop(renderFunction) : $engine.runRenderLoop(renderFunction)
+		}
+	});
 </script>
 
 {#if $scene}
-	<slot />
+	{@render children?.()}
 {/if}

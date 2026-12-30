@@ -1,18 +1,28 @@
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import { Texture } from '@babylonjs/core/Materials/Textures/texture.js'
 	import type { Scene } from '@babylonjs/core/scene.js'
 	import { AdvancedDynamicTexture } from '@babylonjs/gui/2D/advancedDynamicTexture.js'
 	import { getContext, onDestroy } from 'svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	const scene = getContext<Writable<Scene>>('scene')
 
-	export let name: string = 'GUI'
-	export let foreground = true
-	export let sampling: Parameters<typeof AdvancedDynamicTexture.CreateFullscreenUI>[3] =
-		Texture.BILINEAR_SAMPLINGMODE
-	export let adaptiveScaling = false
+	interface Props {
+		name?: string;
+		foreground?: boolean;
+		sampling?: Parameters<typeof AdvancedDynamicTexture.CreateFullscreenUI>[3];
+		adaptiveScaling?: boolean;
+		children?: import('svelte').Snippet;
+	}
+
+	let {
+		name = 'GUI',
+		foreground = true,
+		sampling = Texture.BILINEAR_SAMPLINGMODE,
+		adaptiveScaling = false,
+		children
+	}: Props = $props();
 
 	export const gui = createReactiveContext(
 		'gui',
@@ -25,5 +35,5 @@
 </script>
 
 {#if $gui}
-	<slot />
+	{@render children?.()}
 {/if}

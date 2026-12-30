@@ -2,23 +2,36 @@
 This represents a full screen 2d layer, that shows the stream from your web cam.
  -->
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import type { Engine } from '@babylonjs/core'
 	import { Layer } from '@babylonjs/core/Layers/layer.js'
 	import { VideoTexture } from '@babylonjs/core/Materials/Textures/videoTexture.js'
 	import type { Color4 } from '@babylonjs/core/Maths/math.color'
 	import type { Scene } from '@babylonjs/core/scene'
 	import { createEventDispatcher, getContext, onDestroy } from 'svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	const scene = getContext<Writable<Scene>>('scene')
 	const engine = getContext<Writable<Engine>>('engine')
-	export let name = 'Layer'
-	export let isBackground = true
-	export let color: Color4 = undefined
-	export let constraint: Parameters<typeof VideoTexture.CreateFromWebCam>[2] = undefined
-	export let audioConstaints: Parameters<typeof VideoTexture.CreateFromWebCam>[3] = undefined
-	export let invertY: Parameters<typeof VideoTexture.CreateFromWebCam>[4] = undefined
+	interface Props {
+		name?: string;
+		isBackground?: boolean;
+		color?: Color4;
+		constraint?: Parameters<typeof VideoTexture.CreateFromWebCam>[2];
+		audioConstaints?: Parameters<typeof VideoTexture.CreateFromWebCam>[3];
+		invertY?: Parameters<typeof VideoTexture.CreateFromWebCam>[4];
+		children?: import('svelte').Snippet;
+	}
+
+	let {
+		name = 'Layer',
+		isBackground = true,
+		color = undefined,
+		constraint = undefined,
+		audioConstaints = undefined,
+		invertY = undefined,
+		children
+	}: Props = $props();
 
 	export const layer = createReactiveContext(
 		'layer',
@@ -54,5 +67,5 @@ This represents a full screen 2d layer, that shows the stream from your web cam.
 </script>
 
 {#if $layer}
-	<slot />
+	{@render children?.()}
 {/if}

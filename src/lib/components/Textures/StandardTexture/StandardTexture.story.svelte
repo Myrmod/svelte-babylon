@@ -1,12 +1,12 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import DirectionalLight from '$lib/components/Lights/DirectionalLight/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import StandardMaterial from '$lib/components/Materials/StandardMaterial/index.svelte'
-	import Plane from '$lib/components/Objects/Plane/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
-	import StandardTexture from '$lib/components/Textures/StandardTexture/index.svelte'
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import DirectionalLight from '#lib/components/Lights/DirectionalLight/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import StandardMaterial from '#lib/components/Materials/StandardMaterial/index.svelte'
+	import Plane from '#lib/components/Objects/Plane/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
+	import StandardTexture from '#lib/components/Textures/StandardTexture/index.svelte'
 	import { Color3 } from '@babylonjs/core/Maths/math.color'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 
@@ -21,10 +21,10 @@
 	let invertRefractionY = false
 	let backfaceCulling = false
 
-	$: ambient = Color3.FromHexString(ambientHex)
-	$: diffuse = Color3.FromHexString(diffuseHex)
-	$: emissive = Color3.FromHexString(emissiveHex)
-	$: specular = Color3.FromHexString(specularHex)
+	let ambient = $derived(Color3.FromHexString(ambientHex))
+	let diffuse = $derived(Color3.FromHexString(diffuseHex))
+	let emissive = $derived(Color3.FromHexString(emissiveHex))
+	let specular = $derived(Color3.FromHexString(specularHex))
 
 	// texture
 	let diffuseTexture = true

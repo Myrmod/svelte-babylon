@@ -106,14 +106,14 @@ export default function createGDMM(
 		],
 	}
 	const nbPerSide = m - 1
-	const edge = {}
+	const edge: Record<string, number[]> = {}
 	let vertexCount = GD11.vertex.length
 	const faceNb = GD11.face.length
 	const GDMM = {
 		name: 'GD_' + m + m,
 		category: ['Geodesic'],
 		vertex: GD11.vertex.concat([]),
-		face: [],
+		face: [] as number[][],
 	}
 	let face = []
 	let a = 0 //face vertex index

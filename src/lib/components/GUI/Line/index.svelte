@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import type { Vector2 } from '@babylonjs/core/Maths/math.vector'
 	import type { EventState } from '@babylonjs/core/Misc/observable'
 	import type { AdvancedDynamicTexture } from '@babylonjs/gui/2D/advancedDynamicTexture.js'
@@ -9,31 +11,12 @@
 	import { getContext, onDestroy, onMount } from 'svelte'
 	import type { Writable } from 'svelte/store'
 
-	export let name = 'Line'
-	export let width: number | string = 1
-	export let height: number | string = 1
-	export let color: Line['color'] = 'white'
-	/**
-	 * width in pixel
-	 */
-	export let lineWidth = 1
-	export let top: Line['top'] = 0
-	export let left: Line['left'] = 0
-	export let start: [number, number]
-	export let end: [number, number]
-	export let dash: Array<number> = []
+	
 
 	const parent = getContext<Writable<AdvancedDynamicTexture>>('gui')
 	const grid = getContext<Writable<Grid>>('grid')
-	/**
-	 * only applicable if the parent is a Grid
-	 */
-	export let row = 0
-	/**
-	 * only applicable if the parent is a Grid
-	 */
-	export let column = 0
-	export let guiElement = new Line(name)
+	
+	
 
 	onMount(() => {
 		try {
@@ -56,44 +39,103 @@
 		guiElement.dispose()
 	})
 
-	export let onPointerUp: (eventData: Vector2WithInfo, eventState: EventState) => void = undefined
-	$: if (onPointerUp) {
-		guiElement.onPointerUpObservable.add(onPointerUp)
-	}
-	export let onPointerDown: (eventData: Vector2WithInfo, eventState: EventState) => void = undefined
-	$: if (onPointerDown) {
-		guiElement.onPointerDownObservable.add(onPointerUp)
-	}
-	export let onPointerClick: (eventData: Vector2WithInfo, eventState: EventState) => void =
-		undefined
-	$: if (onPointerClick) {
-		guiElement.onPointerClickObservable.add(onPointerUp)
-	}
-	export let onPointerEnter: (eventData: Control, eventState: EventState) => void = undefined
-	$: if (onPointerEnter) {
-		guiElement.onPointerEnterObservable.add(onPointerEnter)
-	}
-	export let onPointerOut: (eventData: Control, eventState: EventState) => void = undefined
-	$: if (onPointerOut) {
-		guiElement.onPointerOutObservable.add(onPointerOut)
-	}
-	export let onPointerMove: (eventData: Vector2, eventState: EventState) => void = undefined
-	$: if (onPointerMove) {
-		guiElement.onPointerMoveObservable.add(onPointerMove)
+	interface Props {
+		name?: string;
+		width?: number | string;
+		height?: number | string;
+		color?: Line['color'];
+		/**
+	 * width in pixel
+	 */
+		lineWidth?: number;
+		top?: Line['top'];
+		left?: Line['left'];
+		start: [number, number];
+		end: [number, number];
+		dash?: Array<number>;
+		/**
+	 * only applicable if the parent is a Grid
+	 */
+		row?: number;
+		/**
+	 * only applicable if the parent is a Grid
+	 */
+		column?: number;
+		guiElement?: any;
+		onPointerUp?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerDown?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerClick?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerEnter?: (eventData: Control, eventState: EventState) => void;
+		onPointerOut?: (eventData: Control, eventState: EventState) => void;
+		onPointerMove?: (eventData: Vector2, eventState: EventState) => void;
 	}
 
-	$: if (guiElement) {
-		guiElement.color = color
-		guiElement.name = name
-		guiElement.width = width
-		guiElement.height = height
-		guiElement.top = top
-		guiElement.left = left
-		guiElement.lineWidth = lineWidth
-		guiElement.x1 = start[0]
-		guiElement.y1 = start[1]
-		guiElement.x2 = end[0]
-		guiElement.y2 = end[1]
-		guiElement.dash = dash
-	}
+	let {
+		name = 'Line',
+		width = 1,
+		height = 1,
+		color = 'white',
+		lineWidth = 1,
+		top = 0,
+		left = 0,
+		start,
+		end,
+		dash = [],
+		row = 0,
+		column = 0,
+		guiElement = $bindable(new Line(name)),
+		onPointerUp = undefined,
+		onPointerDown = undefined,
+		onPointerClick = undefined,
+		onPointerEnter = undefined,
+		onPointerOut = undefined,
+		onPointerMove = undefined
+	}: Props = $props();
+
+	run(() => {
+		if (onPointerUp) {
+			guiElement.onPointerUpObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerDown) {
+			guiElement.onPointerDownObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerClick) {
+			guiElement.onPointerClickObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerEnter) {
+			guiElement.onPointerEnterObservable.add(onPointerEnter)
+		}
+	});
+	run(() => {
+		if (onPointerOut) {
+			guiElement.onPointerOutObservable.add(onPointerOut)
+		}
+	});
+	run(() => {
+		if (onPointerMove) {
+			guiElement.onPointerMoveObservable.add(onPointerMove)
+		}
+	});
+	run(() => {
+		if (guiElement) {
+			guiElement.color = color
+			guiElement.name = name
+			guiElement.width = width
+			guiElement.height = height
+			guiElement.top = top
+			guiElement.left = left
+			guiElement.lineWidth = lineWidth
+			guiElement.x1 = start[0]
+			guiElement.y1 = start[1]
+			guiElement.x2 = end[0]
+			guiElement.y2 = end[1]
+			guiElement.dash = dash
+		}
+	});
 </script>

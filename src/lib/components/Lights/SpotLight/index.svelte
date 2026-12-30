@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { run } from 'svelte/legacy';
+
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator.js'
 	import { SpotLight } from '@babylonjs/core/Lights/spotLight.js'
 	import { Color3 } from '@babylonjs/core/Maths/math.color'
@@ -8,39 +10,67 @@
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 	import type { Scene } from '@babylonjs/core/scene.js'
 	import { getContext, onDestroy } from 'svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	const scene = getContext<Writable<Scene>>('scene')
 
-	export let name: string = 'SpotLight'
-	export let direction = Vector3.Zero()
-	export let angle = Math.PI / 2 // 90deg
-	export let exponent = 10
-	export let intensity = 1
-	export let diffuse: Color3 = Color3.White()
-	export let specular: Color3 = Color3.White()
-	export let position = Vector3.Zero()
-	export let x: number = undefined
-	export let y: number = undefined
-	export let z: number = undefined
-	export let shadowMaxZ = undefined
-	export let shadowMinZ = undefined
 
-	// shadow
-	export let castShadowOf: Array<Mesh | AbstractMesh> = undefined
+	
 
-	/**
+	
+	
+	
+	interface Props {
+		name?: string;
+		direction?: any;
+		angle?: any; // 90deg
+		exponent?: number;
+		intensity?: number;
+		diffuse?: Color3;
+		specular?: Color3;
+		position?: any;
+		x?: number;
+		y?: number;
+		z?: number;
+		shadowMaxZ?: any;
+		shadowMinZ?: any;
+		// shadow
+		castShadowOf?: Array<Mesh | AbstractMesh>;
+		/**
 	 * @link https://doc.babylonjs.com/divingDeeper/lights/shadows#exponential-shadow-map
 	 */
-	export let useExponentialShadowMap = false
-	/**
+		useExponentialShadowMap?: boolean;
+		/**
 	 * @link https://doc.babylonjs.com/divingDeeper/lights/shadows#poisson-sampling
 	 */
-	export let usePoissonSampling = false
-	/**
+		usePoissonSampling?: boolean;
+		/**
 	 * @link https://doc.babylonjs.com/divingDeeper/lights/shadows#blur-exponential-shadow-map
 	 */
-	export let useBlurExponentialShadowMap = false
+		useBlurExponentialShadowMap?: boolean;
+		children?: import('svelte').Snippet;
+	}
+
+	let {
+		name = 'SpotLight',
+		direction = Vector3.Zero(),
+		angle = Math.PI / 2,
+		exponent = 10,
+		intensity = 1,
+		diffuse = Color3.White(),
+		specular = Color3.White(),
+		position = Vector3.Zero(),
+		x = undefined,
+		y = undefined,
+		z = undefined,
+		shadowMaxZ = undefined,
+		shadowMinZ = undefined,
+		castShadowOf = undefined,
+		useExponentialShadowMap = false,
+		usePoissonSampling = false,
+		useBlurExponentialShadowMap = false,
+		children
+	}: Props = $props();
 
 	export const light = createReactiveContext(
 		'light',
@@ -55,19 +85,8 @@
 		}
 	})
 
-	$: if ($light) {
-		$light.intensity = intensity
-		$light.diffuse = diffuse
-		$light.specular = specular
-		$light.position.x = x || position.x
-		$light.position.y = y || position.y
-		$light.position.z = z || position.z
-		$light.shadowMaxZ = shadowMaxZ
-		$light.shadowMinZ = shadowMinZ
-	}
 
 	let shadowGenerator: ShadowGenerator
-	$: initShadows(castShadowOf)
 
 	async function initShadows(meshes: Array<Mesh | AbstractMesh>) {
 		try {
@@ -92,6 +111,21 @@
 			console.error(error)
 		}
 	}
+	run(() => {
+		if ($light) {
+			$light.intensity = intensity
+			$light.diffuse = diffuse
+			$light.specular = specular
+			$light.position.x = x || position.x
+			$light.position.y = y || position.y
+			$light.position.z = z || position.z
+			$light.shadowMaxZ = shadowMaxZ
+			$light.shadowMinZ = shadowMinZ
+		}
+	});
+	run(() => {
+		initShadows(castShadowOf)
+	});
 </script>
 
-<slot />
+{@render children?.()}

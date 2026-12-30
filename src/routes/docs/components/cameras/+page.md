@@ -43,7 +43,7 @@ This camera always points towards a given target position and can be rotated aro
 	let preserveDrawingBuffer = true
 	let stencil = true
 
-	$: clearColor = Color4.FromHexString(backgroundColor)
+	let clearColor = $derived(Color4.FromHexString(backgroundColor))
 </script>
 
 <Canvas

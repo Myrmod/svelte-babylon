@@ -20,6 +20,8 @@ It's build according to https://playground.babylonjs.com/#4GBWI5#266. It is plan
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
@@ -29,9 +31,9 @@ It's build according to https://playground.babylonjs.com/#4GBWI5#266. It is plan
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import HemisphericLight from 'svelte-babylon/components/Lights/HemisphericLight/index.svelte'
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let scene: Writable<BScene>
+	let scene: Writable<BScene> = $state()
 	/**
 	 * This thing is called a footprint. A footprint is a sequence of consecutive corners in counter clockwise order. Each corner is a Vector3 in the form (x, y, 0)
 	 */
@@ -57,9 +59,6 @@ It's build according to https://playground.babylonjs.com/#4GBWI5#266. It is plan
 		walls.push(new wall(corners[c]))
 	}
 
-	$: if ($scene) {
-		buildFromPlan(walls, ply, height)
-	}
 
 	function corner(x: number, z: number) {
 		return new Vector3(x, 0, z)
@@ -170,6 +169,11 @@ It's build according to https://playground.babylonjs.com/#4GBWI5#266. It is plan
 
 		return customMesh
 	}
+	run(() => {
+		if ($scene) {
+			buildFromPlan(walls, ply, height)
+		}
+	});
 </script>
 
 <Canvas

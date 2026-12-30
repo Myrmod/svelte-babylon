@@ -57,7 +57,7 @@ The checkbox is used to control a boolean value.
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 
 	const color = '#ffffff'
-	let showBox = true
+	let showBox = $state(true)
 </script>
 
 <Canvas
@@ -81,7 +81,7 @@ The checkbox is used to control a boolean value.
 			<Sphere />
 		{/if}
 		<GUI>
-			<Checkbox {color} width="50px" height="50px" on:change={() => (showBox = !showBox)} />
+			<Checkbox {color} width="50px" height="50px" onchange={() => (showBox = !showBox)} />
 		</GUI>
 	</Scene>
 </Canvas>
@@ -302,16 +302,20 @@ The InputPassword is a control that shows the entered characters as bullets and 
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import GUI from 'svelte-babylon/components/GUI/index.svelte'
 	import InputPassword from 'svelte-babylon/components/GUI/InputPassword/index.svelte'
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 
-	let value: string
-	$: if (value) {
-		console.log(value)
-	}
+	let value: string = $state()
+	run(() => {
+		if (value) {
+			console.log(value)
+		}
+	});
 </script>
 
 <Canvas>
@@ -340,16 +344,20 @@ The InputText is a control used to let users insert text in a single line
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import GUI from 'svelte-babylon/components/GUI/index.svelte'
 	import InputText from 'svelte-babylon/components/GUI/InputText/index.svelte'
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 
-	let value: string
-	$: if (value) {
-		console.log(value)
-	}
+	let value: string = $state()
+	run(() => {
+		if (value) {
+			console.log(value)
+		}
+	});
 </script>
 
 <Canvas>
@@ -771,8 +779,8 @@ The VirtualKeyboard is a control used to display simple onscreen keyboard. This 
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 
-	let text = 'Hello VirtualKeyboard'
-	function handleKeyboardInput({ detail }: { detail: string }) {
+	let text = $state('Hello VirtualKeyboard')
+	function handleKeyboardInput(detail: string) {
 		if (detail === '\u2190') {
 			text = text.substring(0, text.length - 1)
 			return
@@ -799,7 +807,7 @@ The VirtualKeyboard is a control used to display simple onscreen keyboard. This 
 		<GUI>
 			<TextBlock {text} />
 			<VirtualKeyboard
-				on:keyPress={handleKeyboardInput}
+				onkeyPress={handleKeyboardInput}
 				defaultButtonBackground="darkred"
 				keyRows={[
 					['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '\u2190'],

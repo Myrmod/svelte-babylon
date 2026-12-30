@@ -34,7 +34,7 @@ That's the root of your scene, where all the other elements are placed into. It 
 	let preserveDrawingBuffer = true
 	let stencil = true
 
-	$: clearColor = Color4.FromHexString(backgroundColor)
+	let clearColor = $derived(Color4.FromHexString(backgroundColor))
 </script>
 
 <Canvas

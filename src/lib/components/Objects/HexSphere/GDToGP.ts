@@ -37,14 +37,14 @@ export default function GDtoGP(GDdata: {
 			cx = 0
 			cy = 0
 			cz = 0
-			face = GDdata.face[el]
+			face = GDdata.face[el as number]
 			for (let i = 0; i < 3; i++) {
 				vertex = GDdata.vertex[face[i]]
 				cx += vertex[0]
 				cy += vertex[1]
 				cz += vertex[2]
 			}
-			GPdata.vertex[el] = [cx / 3, cy / 3, cz / 3]
+			GPdata.vertex[el as number] = [cx / 3, cy / 3, cz / 3]
 		})
 	}
 	return GPdata

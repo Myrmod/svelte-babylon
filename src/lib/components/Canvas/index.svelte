@@ -1,30 +1,49 @@
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { run } from 'svelte/legacy';
+
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import { Engine } from '@babylonjs/core/Engines/engine.js'
 	import type { EngineOptions } from '@babylonjs/core/Engines/thinEngine'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	// settings
-	export let antialiasing = false
-	export let engineOptions: EngineOptions = undefined
-	export let displayLoadingUI = false
+	
 
-	let wrapper: HTMLElement
-	export let canvas: HTMLCanvasElement = undefined
-	export let engine: Writable<Engine> = undefined
-	$: if (canvas) {
-		engine = createReactiveContext('engine', new Engine(canvas, antialiasing, engineOptions))
+	let wrapper: HTMLElement = $state()
+	interface Props {
+		// settings
+		antialiasing?: boolean;
+		engineOptions?: EngineOptions;
+		displayLoadingUI?: boolean;
+		canvas?: HTMLCanvasElement;
+		engine?: Writable<Engine>;
+		children?: import('svelte').Snippet;
 	}
 
-	$: if ($engine) {
-		if (displayLoadingUI) {
-			$engine.displayLoadingUI()
-		} else {
-			$engine.hideLoadingUI()
+	let {
+		antialiasing = false,
+		engineOptions = undefined,
+		displayLoadingUI = false,
+		canvas = $bindable(undefined),
+		engine = $bindable(undefined),
+		children
+	}: Props = $props();
+	run(() => {
+		if (canvas && !engine) {
+			engine = createReactiveContext('engine', new Engine(canvas, antialiasing, engineOptions))
 		}
-	}
+	});
 
-	$: pixelRatio = typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1
+	run(() => {
+		if ($engine) {
+			if (displayLoadingUI) {
+				$engine.displayLoadingUI()
+			} else {
+				$engine.hideLoadingUI()
+			}
+		}
+	});
+
+	let pixelRatio = $derived(typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1)
 
 	function resize() {
 		canvas.width = wrapper.clientWidth / pixelRatio
@@ -32,13 +51,13 @@
 	}
 </script>
 
-<svelte:window on:resize={resize} />
+<svelte:window onresize={resize} />
 
 <div bind:this={wrapper}>
-	<canvas bind:this={canvas} />
+	<canvas bind:this={canvas}></canvas>
 
 	{#if $engine}
-		<slot />
+		{@render children?.()}
 	{/if}
 </div>
 

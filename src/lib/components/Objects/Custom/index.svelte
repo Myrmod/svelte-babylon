@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { run } from 'svelte/legacy';
+
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import type { Color3, Node } from '@babylonjs/core'
 	import type { IAction } from '@babylonjs/core/Actions/action'
 	import type { ActionEvent } from '@babylonjs/core/Actions/actionEvent'
@@ -19,46 +21,144 @@
 	import type { Writable } from 'svelte/store'
 
 	const scene = getContext<Writable<Scene>>('scene')
-	export let parent = getContext<Writable<Node>>('object')
 
-	export let meshesNames: Array<string> | string = ''
-	export let url: string
-	let fileName: string
-	let rootUrl: string
-	$: {
-		fileName = url.substring(url.lastIndexOf('/') + 1)
-		rootUrl = url.substring(0, url.lastIndexOf('/') + 1)
-	}
-	export let pluginExtension: string = undefined
-	export let onProgress: (event: ISceneLoaderProgressEvent) => void = undefined
-	export let receiveShadows = false
-	/**
+	interface Props {
+		object?: Writable<AbstractMesh>;
+		parent?: any;
+		meshesNames?: Array<string> | string;
+		url: string;
+		pluginExtension?: string;
+		onProgress?: (event: ISceneLoaderProgressEvent) => void;
+		receiveShadows?: boolean;
+		/**
 	 * @todo Setting this can cause the model to not handle collisions correctly, that's obviously bad
 	 */
-	export let scaling: Vector3 = undefined
+		scaling?: Vector3;
+		position?: any;
+		x?: number;
+		y?: number;
+		z?: number;
+		rotation?: any;
+		isVisible?: boolean;
+		renderOutline?: boolean;
+		outlineColor?: Color3;
+		outlineWidth?: number;
+		rotationQuaternion?: Quaternion;
+		imports?: ISceneLoaderAsyncResult;
+		animationGroups?: (typeof imports)['animationGroups'];
+		geometries?: (typeof imports)['geometries'];
+		lights?: (typeof imports)['lights'];
+		meshes?: (typeof imports)['meshes'];
+		particleSystems?: (typeof imports)['particleSystems'];
+		skeletons?: (typeof imports)['skeletons'];
+		transformNodes?: (typeof imports)['transformNodes'];
+		checkCollisions?: boolean;
+		// event handling
+		onPick?: (evt: ActionEvent) => void;
+		onPickCondition?: Condition;
+		onLeftPick?: (evt: ActionEvent) => void;
+		onLeftPickCondition?: Condition;
+		onRightPick?: (evt: ActionEvent) => void;
+		onRightPickCondition?: Condition;
+		onCenterPick?: (evt: ActionEvent) => void;
+		onCenterPickCondition?: Condition;
+		onPickDown?: (evt: ActionEvent) => void;
+		onPickDownCondition?: Condition;
+		onDoublePick?: (evt: ActionEvent) => void;
+		onDoublePickCondition?: Condition;
+		onPickUp?: (evt: ActionEvent) => void;
+		onPickUpCondition?: Condition;
+		onPickOut?: (evt: ActionEvent) => void;
+		onPickOutCondition?: Condition;
+		onLongPress?: (evt: ActionEvent) => void;
+		onLongPressCondition?: Condition;
+		onPointerOver?: (evt: ActionEvent) => void;
+		onPointerOverCondition?: Condition;
+		onPointerOut?: (evt: ActionEvent) => void;
+		onPointerOutCondition?: Condition;
+		onEveryFrame?: (evt: ActionEvent) => void;
+		onEveryFrameCondition?: Condition;
+		onIntersectionEnter?: (evt: ActionEvent) => void;
+		onIntersectionEnterCondition?: Condition;
+		onIntersectionExit?: (evt: ActionEvent) => void;
+		onIntersectionExitCondition?: Condition;
+		onKeyDown?: (evt: ActionEvent) => void;
+		onKeyDownCondition?: Condition;
+		onKeyUp?: (evt: ActionEvent) => void;
+		onKeyUpCondition?: Condition;
+		children?: import('svelte').Snippet;
+	}
 
-	export let position = Vector3.Zero()
-	export let x: number = undefined
-	export let y: number = undefined
-	export let z: number = undefined
-	export let rotation = Vector3.Zero()
-	export let isVisible = true
-	export let renderOutline = false
-	export let outlineColor: Color3 = undefined
-	export let outlineWidth: number = undefined
-	export let rotationQuaternion: Quaternion = null
+	let {
+		object = $bindable(),
+		parent = getContext<Writable<Node>>('object'),
+		meshesNames = '',
+		url,
+		pluginExtension = undefined,
+		onProgress = undefined,
+		receiveShadows = false,
+		scaling = undefined,
+		position = Vector3.Zero(),
+		x = undefined,
+		y = undefined,
+		z = undefined,
+		rotation = Vector3.Zero(),
+		isVisible = true,
+		renderOutline = false,
+		outlineColor = undefined,
+		outlineWidth = undefined,
+		rotationQuaternion = null,
+		imports = $bindable(undefined),
+		animationGroups = $bindable(undefined),
+		geometries = $bindable(undefined),
+		lights = $bindable(undefined),
+		meshes = $bindable(undefined),
+		particleSystems = $bindable(undefined),
+		skeletons = $bindable(undefined),
+		transformNodes = $bindable(undefined),
+		checkCollisions = false,
+		onPick = undefined,
+		onPickCondition = undefined,
+		onLeftPick = undefined,
+		onLeftPickCondition = undefined,
+		onRightPick = undefined,
+		onRightPickCondition = undefined,
+		onCenterPick = undefined,
+		onCenterPickCondition = undefined,
+		onPickDown = undefined,
+		onPickDownCondition = undefined,
+		onDoublePick = undefined,
+		onDoublePickCondition = undefined,
+		onPickUp = undefined,
+		onPickUpCondition = undefined,
+		onPickOut = undefined,
+		onPickOutCondition = undefined,
+		onLongPress = undefined,
+		onLongPressCondition = undefined,
+		onPointerOver = undefined,
+		onPointerOverCondition = undefined,
+		onPointerOut = undefined,
+		onPointerOutCondition = undefined,
+		onEveryFrame = undefined,
+		onEveryFrameCondition = undefined,
+		onIntersectionEnter = undefined,
+		onIntersectionEnterCondition = undefined,
+		onIntersectionExit = undefined,
+		onIntersectionExitCondition = undefined,
+		onKeyDown = undefined,
+		onKeyDownCondition = undefined,
+		onKeyUp = undefined,
+		onKeyUpCondition = undefined,
+		children
+	}: Props = $props();
+
+	let fileName: string = $state()
+	let rootUrl: string = $state()
+	
+
 	let __root__: AbstractMesh = undefined
-	export const object = createReactiveContext('object', __root__)
+	object = createReactiveContext('object', __root__)
 
-	export let imports: ISceneLoaderAsyncResult = undefined
-	export let animationGroups: (typeof imports)['animationGroups'] = undefined
-	export let geometries: (typeof imports)['geometries'] = undefined
-	export let lights: (typeof imports)['lights'] = undefined
-	export let meshes: (typeof imports)['meshes'] = undefined
-	export let particleSystems: (typeof imports)['particleSystems'] = undefined
-	export let skeletons: (typeof imports)['skeletons'] = undefined
-	export let transformNodes: (typeof imports)['transformNodes'] = undefined
-	export let checkCollisions: boolean = false
 
 	onMount(async () => {
 		try {
@@ -95,265 +195,245 @@
 		$object?.dispose()
 	})
 
-	$: if ($object) {
-		$object.position.x = x || position.x
-		$object.position.y = y || position.y
-		$object.position.z = z || position.z
-		$object.receiveShadows = receiveShadows
-		$object.rotationQuaternion = rotationQuaternion
-		$object.rotation = rotation
-		$object.isVisible = isVisible
-		$object.renderOutline = renderOutline
-		if (outlineColor) $object.outlineColor = outlineColor
-		if (outlineWidth) $object.outlineWidth = outlineWidth
-	}
 
-	$: if (meshes) {
-		meshes.forEach(mesh => {
-			mesh.checkCollisions = checkCollisions
-			if (scaling) mesh.scaling = scaling
-		})
-	}
 
-	$: if ($parent && $object) {
-		$object.parent = $parent
-	}
 
-	// event handling
-	export let onPick: (evt: ActionEvent) => void = undefined
-	export let onPickCondition: Condition = undefined
-	let onPickIAction: IAction
+	
+	let onPickIAction: IAction = $state()
 
-	export let onLeftPick: (evt: ActionEvent) => void = undefined
-	export let onLeftPickCondition: Condition = undefined
-	let onLeftPickIAction: IAction
+	let onLeftPickIAction: IAction = $state()
 
-	export let onRightPick: (evt: ActionEvent) => void = undefined
-	export let onRightPickCondition: Condition = undefined
-	let onRightPickIAction: IAction
+	let onRightPickIAction: IAction = $state()
 
-	export let onCenterPick: (evt: ActionEvent) => void = undefined
-	export let onCenterPickCondition: Condition = undefined
-	let onCenterPickIAction: IAction
+	let onCenterPickIAction: IAction = $state()
 
-	export let onPickDown: (evt: ActionEvent) => void = undefined
-	export let onPickDownCondition: Condition = undefined
-	let onPickDownIAction: IAction
+	let onPickDownIAction: IAction = $state()
 
-	export let onDoublePick: (evt: ActionEvent) => void = undefined
-	export let onDoublePickCondition: Condition = undefined
-	let onDoublePickIAction: IAction
+	let onDoublePickIAction: IAction = $state()
 
-	export let onPickUp: (evt: ActionEvent) => void = undefined
-	export let onPickUpCondition: Condition = undefined
-	let onPickUpIAction: IAction
+	let onPickUpIAction: IAction = $state()
 
-	export let onPickOut: (evt: ActionEvent) => void = undefined
-	export let onPickOutCondition: Condition = undefined
-	let onPickOutIAction: IAction
+	let onPickOutIAction: IAction = $state()
 
-	export let onLongPress: (evt: ActionEvent) => void = undefined
-	export let onLongPressCondition: Condition = undefined
-	let onLongPressIAction: IAction
+	let onLongPressIAction: IAction = $state()
 
-	export let onPointerOver: (evt: ActionEvent) => void = undefined
-	export let onPointerOverCondition: Condition = undefined
-	let onPointerOverIAction: IAction
+	let onPointerOverIAction: IAction = $state()
 
-	export let onPointerOut: (evt: ActionEvent) => void = undefined
-	export let onPointerOutCondition: Condition = undefined
-	let onPointerOutIAction: IAction
+	let onPointerOutIAction: IAction = $state()
 
-	export let onEveryFrame: (evt: ActionEvent) => void = undefined
-	export let onEveryFrameCondition: Condition = undefined
-	let onEveryFrameIAction: IAction
+	let onEveryFrameIAction: IAction = $state()
 
-	export let onIntersectionEnter: (evt: ActionEvent) => void = undefined
-	export let onIntersectionEnterCondition: Condition = undefined
-	let onIntersectionEnterIAction: IAction
+	let onIntersectionEnterIAction: IAction = $state()
 
-	export let onIntersectionExit: (evt: ActionEvent) => void = undefined
-	export let onIntersectionExitCondition: Condition = undefined
-	let onIntersectionExitIAction: IAction
+	let onIntersectionExitIAction: IAction = $state()
 
-	export let onKeyDown: (evt: ActionEvent) => void = undefined
-	export let onKeyDownCondition: Condition = undefined
-	let onKeyDownIAction: IAction
+	let onKeyDownIAction: IAction = $state()
 
-	export let onKeyUp: (evt: ActionEvent) => void = undefined
-	export let onKeyUpCondition: Condition = undefined
-	let onKeyUpIAction: IAction
+	let onKeyUpIAction: IAction = $state()
 
-	$: if (meshes) {
-		meshes.forEach(mesh => {
-			if (
-				onPick ||
-				onLeftPick ||
-				onRightPick ||
-				onCenterPick ||
-				onPickDown ||
-				onDoublePick ||
-				onPickUp ||
-				onPickOut ||
-				onLongPress ||
-				onPointerOver ||
-				onPointerOut ||
-				onEveryFrame ||
-				onIntersectionEnter ||
-				onIntersectionExit ||
-				onKeyDown ||
-				onKeyUp
-			) {
-				mesh.actionManager = new ActionManager($scene)
-			} else if (mesh?.actionManager) {
-				mesh.actionManager.dispose()
-			}
+	run(() => {
+		fileName = url.substring(url.lastIndexOf('/') + 1)
+		rootUrl = url.substring(0, url.lastIndexOf('/') + 1)
+	});
+	run(() => {
+		if ($object) {
+			$object.position.x = x || position.x
+			$object.position.y = y || position.y
+			$object.position.z = z || position.z
+			$object.receiveShadows = receiveShadows
+			$object.rotationQuaternion = rotationQuaternion
+			$object.rotation = rotation
+			$object.isVisible = isVisible
+			$object.renderOutline = renderOutline
+			if (outlineColor) $object.outlineColor = outlineColor
+			if (outlineWidth) $object.outlineWidth = outlineWidth
+		}
+	});
+	run(() => {
+		if (meshes) {
+			meshes.forEach(mesh => {
+				mesh.checkCollisions = checkCollisions
+				if (scaling) mesh.scaling = scaling
+			})
+		}
+	});
+	run(() => {
+		if ($parent && $object) {
+			$object.parent = $parent
+		}
+	});
+	run(() => {
+		if (meshes) {
+			meshes.forEach(mesh => {
+				if (
+					onPick ||
+					onLeftPick ||
+					onRightPick ||
+					onCenterPick ||
+					onPickDown ||
+					onDoublePick ||
+					onPickUp ||
+					onPickOut ||
+					onLongPress ||
+					onPointerOver ||
+					onPointerOut ||
+					onEveryFrame ||
+					onIntersectionEnter ||
+					onIntersectionExit ||
+					onKeyDown ||
+					onKeyUp
+				) {
+					mesh.actionManager = new ActionManager($scene)
+				} else if (mesh?.actionManager) {
+					mesh.actionManager.dispose()
+				}
 
-			if (onPick) {
-				onPickIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onPickIAction)) {
-				mesh.actionManager.unregisterAction(onPickIAction)
-				onPickIAction = null
-			}
+				if (onPick) {
+					onPickIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onPickIAction)) {
+					mesh.actionManager.unregisterAction(onPickIAction)
+					onPickIAction = null
+				}
 
-			if (onLeftPick) {
-				onLeftPickIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onLeftPickCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onLeftPickIAction)) {
-				mesh.actionManager.unregisterAction(onLeftPickIAction)
-				onLeftPickIAction = null
-			}
+				if (onLeftPick) {
+					onLeftPickIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onLeftPickCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onLeftPickIAction)) {
+					mesh.actionManager.unregisterAction(onLeftPickIAction)
+					onLeftPickIAction = null
+				}
 
-			if (onRightPick) {
-				onRightPickIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onRightPickCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onRightPickIAction)) {
-				mesh.actionManager.unregisterAction(onRightPickIAction)
-				onRightPickIAction = null
-			}
+				if (onRightPick) {
+					onRightPickIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onRightPickCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onRightPickIAction)) {
+					mesh.actionManager.unregisterAction(onRightPickIAction)
+					onRightPickIAction = null
+				}
 
-			if (onCenterPick) {
-				onCenterPickIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onCenterPickCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onCenterPickIAction)) {
-				mesh.actionManager.unregisterAction(onCenterPickIAction)
-				onCenterPickIAction = null
-			}
+				if (onCenterPick) {
+					onCenterPickIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onCenterPickCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onCenterPickIAction)) {
+					mesh.actionManager.unregisterAction(onCenterPickIAction)
+					onCenterPickIAction = null
+				}
 
-			if (onPickDown) {
-				onPickDownIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickDownCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onPickDownIAction)) {
-				mesh.actionManager.unregisterAction(onPickDownIAction)
-				onPickDownIAction = null
-			}
+				if (onPickDown) {
+					onPickDownIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickDownCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onPickDownIAction)) {
+					mesh.actionManager.unregisterAction(onPickDownIAction)
+					onPickDownIAction = null
+				}
 
-			if (onDoublePick) {
-				onDoublePickIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onDoublePickCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onDoublePickIAction)) {
-				mesh.actionManager.unregisterAction(onDoublePickIAction)
-				onDoublePickIAction = null
-			}
+				if (onDoublePick) {
+					onDoublePickIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onDoublePickCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onDoublePickIAction)) {
+					mesh.actionManager.unregisterAction(onDoublePickIAction)
+					onDoublePickIAction = null
+				}
 
-			if (onPickUp) {
-				onPickUpIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickUpCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onPickUpIAction)) {
-				mesh.actionManager.unregisterAction(onPickUpIAction)
-				onPickUpIAction = null
-			}
+				if (onPickUp) {
+					onPickUpIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickUpCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onPickUpIAction)) {
+					mesh.actionManager.unregisterAction(onPickUpIAction)
+					onPickUpIAction = null
+				}
 
-			if (onPickOut) {
-				onPickOutIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickOutCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onPickOutIAction)) {
-				mesh.actionManager.unregisterAction(onPickOutIAction)
-				onPickOutIAction = null
-			}
+				if (onPickOut) {
+					onPickOutIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickOutCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onPickOutIAction)) {
+					mesh.actionManager.unregisterAction(onPickOutIAction)
+					onPickOutIAction = null
+				}
 
-			if (onLongPress) {
-				onLongPressIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onLongPressCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onLongPressIAction)) {
-				mesh.actionManager.unregisterAction(onLongPressIAction)
-				onLongPressIAction = null
-			}
+				if (onLongPress) {
+					onLongPressIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onLongPressCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onLongPressIAction)) {
+					mesh.actionManager.unregisterAction(onLongPressIAction)
+					onLongPressIAction = null
+				}
 
-			if (onPointerOver) {
-				onPointerOverIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPointerOverCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onPointerOverIAction)) {
-				mesh.actionManager.unregisterAction(onPointerOverIAction)
-				onPointerOverIAction = null
-			}
+				if (onPointerOver) {
+					onPointerOverIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPointerOverCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onPointerOverIAction)) {
+					mesh.actionManager.unregisterAction(onPointerOverIAction)
+					onPointerOverIAction = null
+				}
 
-			if (onPointerOut) {
-				onPointerOutIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPointerOutCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onPointerOutIAction)) {
-				mesh.actionManager.unregisterAction(onPointerOutIAction)
-				onPointerOutIAction = null
-			}
+				if (onPointerOut) {
+					onPointerOutIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPointerOutCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onPointerOutIAction)) {
+					mesh.actionManager.unregisterAction(onPointerOutIAction)
+					onPointerOutIAction = null
+				}
 
-			if (onEveryFrame) {
-				onEveryFrameIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onEveryFrameCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onEveryFrameIAction)) {
-				mesh.actionManager.unregisterAction(onEveryFrameIAction)
-				onEveryFrameIAction = null
-			}
+				if (onEveryFrame) {
+					onEveryFrameIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onEveryFrameCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onEveryFrameIAction)) {
+					mesh.actionManager.unregisterAction(onEveryFrameIAction)
+					onEveryFrameIAction = null
+				}
 
-			if (onIntersectionEnter) {
-				onIntersectionEnterIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onIntersectionEnterCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onIntersectionEnterIAction)) {
-				mesh.actionManager.unregisterAction(onIntersectionEnterIAction)
-				onIntersectionEnterIAction = null
-			}
+				if (onIntersectionEnter) {
+					onIntersectionEnterIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onIntersectionEnterCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onIntersectionEnterIAction)) {
+					mesh.actionManager.unregisterAction(onIntersectionEnterIAction)
+					onIntersectionEnterIAction = null
+				}
 
-			if (onIntersectionExit) {
-				onIntersectionExitIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onIntersectionExitCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onIntersectionExitIAction)) {
-				mesh.actionManager.unregisterAction(onIntersectionExitIAction)
-				onIntersectionExitIAction = null
-			}
+				if (onIntersectionExit) {
+					onIntersectionExitIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onIntersectionExitCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onIntersectionExitIAction)) {
+					mesh.actionManager.unregisterAction(onIntersectionExitIAction)
+					onIntersectionExitIAction = null
+				}
 
-			if (onKeyDown) {
-				onKeyDownIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onKeyDownCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onKeyDownIAction)) {
-				mesh.actionManager.unregisterAction(onKeyDownIAction)
-				onKeyDownIAction = null
-			}
+				if (onKeyDown) {
+					onKeyDownIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onKeyDownCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onKeyDownIAction)) {
+					mesh.actionManager.unregisterAction(onKeyDownIAction)
+					onKeyDownIAction = null
+				}
 
-			if (onKeyUp) {
-				onKeyUpIAction = mesh.actionManager.registerAction(
-					new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onKeyUpCondition),
-				)
-			} else if (mesh?.actionManager?.actions.includes(onKeyUpIAction)) {
-				mesh.actionManager.unregisterAction(onKeyUpIAction)
-				onKeyUpIAction = null
-			}
-		})
-	}
+				if (onKeyUp) {
+					onKeyUpIAction = mesh.actionManager.registerAction(
+						new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onKeyUpCondition),
+					)
+				} else if (mesh?.actionManager?.actions.includes(onKeyUpIAction)) {
+					mesh.actionManager.unregisterAction(onKeyUpIAction)
+					onKeyUpIAction = null
+				}
+			})
+		}
+	});
 </script>
 
-<slot />
+{@render children?.()}

@@ -66,7 +66,7 @@ Let's add `Ground` and adjust the positions of the box. We also add some setting
 +  import HemisphericLight from 'svelte-babylon/components/Lights/HemisphericLight/index.svelte'
 +  import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
 +  import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-+  import type { Writable } from 'svelte/types/runtime/store'
++  import type { Writable } from 'svelte/store'
 
 +  let object: <Writable<Mesh>
 </script>
@@ -110,7 +110,7 @@ Now we can add some shadow
   import HemisphericLight from 'svelte-babylon/components/Lights/HemisphericLight/index.svelte'
   import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
   import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-  import type { Writable } from 'svelte/types/runtime/store'
+  import type { Writable } from 'svelte/store'
 
   let object: <Writable<Mesh>
 
@@ -159,6 +159,8 @@ And that's it. Your first scene using Svelte Babylon. Here is the whole code:
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -168,18 +170,18 @@ And that's it. Your first scene using Svelte Babylon. Here is the whole code:
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas

@@ -53,6 +53,8 @@ The Box component allows you to create a simple box of any box shape you like.
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -62,18 +64,18 @@ The Box component allows you to create a simple box of any box shape you like.
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -114,6 +116,8 @@ The Capsule component allows you to create a simple capsule of any capsule shape
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -123,18 +127,18 @@ The Capsule component allows you to create a simple capsule of any capsule shape
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -175,6 +179,8 @@ The Custom component allows you to load you own 3D models to the scene.
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -184,13 +190,15 @@ The Custom component allows you to load you own 3D models to the scene.
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let model: Writable<Mesh>
-	let shadowObjects: Array<Mesh>
-	$: if (model) {
-		shadowObjects = [$model]
-	}
+	let model: Writable<Mesh> = $state()
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
+		if (model) {
+			shadowObjects = [$model]
+		}
+	});
 </script>
 
 <Canvas
@@ -237,6 +245,8 @@ The created cylinder has its flat sides parallel to the xz plane with its origin
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -246,18 +256,18 @@ The created cylinder has its flat sides parallel to the xz plane with its origin
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -298,6 +308,8 @@ Creates a contiguous series of dashed line segments from a list of points. You m
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -307,18 +319,18 @@ Creates a contiguous series of dashed line segments from a list of points. You m
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -373,6 +385,8 @@ These are usually used to add details on meshes (bullets hole, local details, et
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -386,23 +400,23 @@ These are usually used to add details on meshes (bullets hole, local details, et
 	import { Color3 } from '@babylonjs/core/Maths/math.color'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 
 	// handling bullet holes
 	let bulletHoles: Array<{
 		position: Vector3
-	}> = []
+	}> = $state([])
 	function handlePick(e: ActionEvent) {
 		const temp = bulletHoles
 
@@ -462,6 +476,8 @@ The created disc is a flat surface parallel to the xy plane with its origin at t
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -471,18 +487,18 @@ The created disc is a flat surface parallel to the xy plane with its origin at t
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -523,6 +539,8 @@ A ground is a flat horizontal plane parallel to the xz plane which can be subdiv
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -532,18 +550,18 @@ A ground is a flat horizontal plane parallel to the xz plane which can be subdiv
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -630,6 +648,8 @@ The HexSphere component is a special implmenentation of a Polyhedron. It has a s
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -639,18 +659,18 @@ The HexSphere component is a special implmenentation of a Polyhedron. It has a s
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -691,6 +711,8 @@ This a sphere based upon an icosahedron with 20 triangular faces which can be su
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -700,18 +722,18 @@ This a sphere based upon an icosahedron with 20 triangular faces which can be su
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -754,6 +776,8 @@ On creation the local origin of a lathed shape is coincident with the world orig
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -764,16 +788,16 @@ On creation the local origin of a lathed shape is coincident with the world orig
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -962,6 +986,8 @@ The created plane is a flat surface parallel to the xy plane with its origin at 
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -971,18 +997,18 @@ The created plane is a flat surface parallel to the xy plane with its origin at 
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -1023,6 +1049,8 @@ The Polygon component lets you create a polygon of any realistic form and shape.
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -1031,18 +1059,18 @@ The Polygon component lets you create a polygon of any realistic form and shape.
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -1106,6 +1134,8 @@ There are a multitude of polyhedra, too many for all to be created by individual
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -1115,18 +1145,18 @@ There are a multitude of polyhedra, too many for all to be created by individual
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -1167,6 +1197,8 @@ The ribbon is a very versatile shape. Picture a ribbon in the real world with pa
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -1175,18 +1207,18 @@ The ribbon is a very versatile shape. Picture a ribbon in the real world with pa
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -1254,6 +1286,8 @@ The created sphere has its origin at the center of the sphere. By using differen
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -1263,18 +1297,18 @@ The created sphere has its origin at the center of the sphere. By using differen
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -1493,6 +1527,8 @@ The created torus (doughnut shape) has its origin at the center of the torus. Yo
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -1502,18 +1538,18 @@ The created torus (doughnut shape) has its origin at the center of the torus. Yo
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas
@@ -1600,6 +1636,8 @@ On creation the local origin of a tube is coincident with the world origin. It i
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import DirectionalLight from 'svelte-babylon/components/Lights/DirectionalLight/index.svelte'
@@ -1609,18 +1647,18 @@ On creation the local origin of a tube is coincident with the world origin. It i
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 </script>
 
 <Canvas

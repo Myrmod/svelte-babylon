@@ -1,12 +1,10 @@
 export default {
-	'/introduction/': [
+	'/docs/': [
 		{
 			title: 'Introduction',
 			collapsible: true,
 			to: '/docs/introduction/getting-started',
 		},
-	],
-	'/components/': [
 		{
 			title: 'Components',
 			collapsible: true,
@@ -65,8 +63,6 @@ export default {
 				},
 			],
 		},
-	],
-	'/prebuilds/': [
 		{
 			title: 'Prebuilds',
 			collapsible: true,
@@ -85,8 +81,6 @@ export default {
 				},
 			],
 		},
-	],
-	'/examples/': [
 		{
 			title: 'Examples',
 			collapsible: true,

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import UniversalCamera from '$lib/components/Cameras/UniversalCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import DirectionalLight from '$lib/components/Lights/DirectionalLight/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import Box from '$lib/components/Objects/Box/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
+	import UniversalCamera from '#lib/components/Cameras/UniversalCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import DirectionalLight from '#lib/components/Lights/DirectionalLight/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import Box from '#lib/components/Objects/Box/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 </script>
 

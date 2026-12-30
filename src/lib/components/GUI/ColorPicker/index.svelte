@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import { Color3 } from '@babylonjs/core'
 	import type { Vector2 } from '@babylonjs/core/Maths/math.vector'
 	import type { EventState } from '@babylonjs/core/Misc/observable'
@@ -11,23 +13,12 @@
 	import type { Writable } from 'svelte/store'
 	const dispatch = createEventDispatcher()
 
-	export let name = 'ColorPicker'
-	export let color = Color3.Gray()
-	export let top: ColorPicker['top'] = 0
-	export let left: ColorPicker['left'] = 0
 
 	const parent = getContext<Writable<AdvancedDynamicTexture>>('gui')
 	const grid = getContext<Writable<Grid>>('grid')
-	/**
-	 * only applicable if the parent is a Grid
-	 */
-	export let row = 0
-	/**
-	 * only applicable if the parent is a Grid
-	 */
-	export let column = 0
+	
+	
 
-	export let guiElement = new ColorPicker(name)
 
 	onMount(() => {
 		try {
@@ -57,35 +48,79 @@
 		guiElement.dispose()
 	})
 
-	export let onPointerUp: (eventData: Vector2WithInfo, eventState: EventState) => void = undefined
-	$: if (onPointerUp) {
-		guiElement.onPointerUpObservable.add(onPointerUp)
-	}
-	export let onPointerDown: (eventData: Vector2WithInfo, eventState: EventState) => void = undefined
-	$: if (onPointerDown) {
-		guiElement.onPointerDownObservable.add(onPointerUp)
-	}
-	export let onPointerClick: (eventData: Vector2WithInfo, eventState: EventState) => void =
-		undefined
-	$: if (onPointerClick) {
-		guiElement.onPointerClickObservable.add(onPointerUp)
-	}
-	export let onPointerEnter: (eventData: Control, eventState: EventState) => void = undefined
-	$: if (onPointerEnter) {
-		guiElement.onPointerEnterObservable.add(onPointerEnter)
-	}
-	export let onPointerOut: (eventData: Control, eventState: EventState) => void = undefined
-	$: if (onPointerOut) {
-		guiElement.onPointerOutObservable.add(onPointerOut)
-	}
-	export let onPointerMove: (eventData: Vector2, eventState: EventState) => void = undefined
-	$: if (onPointerMove) {
-		guiElement.onPointerMoveObservable.add(onPointerMove)
+	interface Props {
+		name?: string;
+		color?: any;
+		top?: ColorPicker['top'];
+		left?: ColorPicker['left'];
+		/**
+	 * only applicable if the parent is a Grid
+	 */
+		row?: number;
+		/**
+	 * only applicable if the parent is a Grid
+	 */
+		column?: number;
+		guiElement?: ColorPicker;
+		onPointerUp?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerDown?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerClick?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerEnter?: (eventData: Control, eventState: EventState) => void;
+		onPointerOut?: (eventData: Control, eventState: EventState) => void;
+		onPointerMove?: (eventData: Vector2, eventState: EventState) => void;
 	}
 
-	$: if (guiElement) {
-		guiElement.name = name
-		guiElement.top = top
-		guiElement.left = left
-	}
+	let {
+		name = 'ColorPicker',
+		color = $bindable(Color3.Gray()),
+		top = 0,
+		left = 0,
+		row = 0,
+		column = 0,
+		guiElement = $bindable(new ColorPicker(name)),
+		onPointerUp = undefined,
+		onPointerDown = undefined,
+		onPointerClick = undefined,
+		onPointerEnter = undefined,
+		onPointerOut = undefined,
+		onPointerMove = undefined
+	}: Props = $props();
+
+	run(() => {
+		if (onPointerUp) {
+			guiElement.onPointerUpObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerDown) {
+			guiElement.onPointerDownObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerClick) {
+			guiElement.onPointerClickObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerEnter) {
+			guiElement.onPointerEnterObservable.add(onPointerEnter)
+		}
+	});
+	run(() => {
+		if (onPointerOut) {
+			guiElement.onPointerOutObservable.add(onPointerOut)
+		}
+	});
+	run(() => {
+		if (onPointerMove) {
+			guiElement.onPointerMoveObservable.add(onPointerMove)
+		}
+	});
+	run(() => {
+		if (guiElement) {
+			guiElement.name = name
+			guiElement.top = top
+			guiElement.left = left
+		}
+	});
 </script>

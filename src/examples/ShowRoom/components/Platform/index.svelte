@@ -1,5 +1,5 @@
 <script lang="ts">
-	import degreeToRadians from '$lib/utils/Math/degreeToRadians'
+	import degreeToRadians from '#lib/utils/Math/degreeToRadians'
 	import { Color3 } from '@babylonjs/core/Maths/math.color'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
@@ -7,16 +7,33 @@
 	import Box from 'svelte-babylon/components/Objects/Box/index.svelte'
 	import Cylinder from 'svelte-babylon/components/Objects/Cylinder/index.svelte'
 	import Plane from 'svelte-babylon/components/Objects/Plane/index.svelte'
+	import type { Snippet } from 'svelte'
 	import type { Writable } from 'svelte/store'
 
-	export let platform: Writable<Mesh> = undefined
-	export let screen: Writable<Mesh> = undefined
-	export let position = Vector3.Zero()
-	export let name = 'Platform'
-	/**
-	 * rotation in degree
-	 */
-	export let rotation: number = 0
+	interface Props {
+		platform?: Writable<Mesh>
+		screen?: Writable<Mesh>
+		position?: Vector3
+		name?: string
+		/**
+		 * rotation in degree
+		 */
+		rotation?: number
+		children?: Snippet
+		screenContent?: Snippet
+		screenMaterial?: Snippet
+	}
+
+	let {
+		platform = $bindable(),
+		screen = $bindable(),
+		position = Vector3.Zero(),
+		name = 'Platform',
+		rotation = 0,
+		children,
+		screenContent,
+		screenMaterial,
+	}: Props = $props()
 </script>
 
 <Cylinder
@@ -32,7 +49,9 @@
 	checkCollisions
 	receiveShadows
 >
-	<slot>
+	{#if children}
+		{@render children()}
+	{:else}
 		<Box
 			name={`${name}-Screen`}
 			position={new Vector3(1, 3, 1)}
@@ -46,7 +65,9 @@
 			checkCollisions
 		>
 			<StandardMaterial diffuseColor={Color3.Black()} />
-			<slot name="screen">
+			{#if screenContent}
+				{@render screenContent()}
+			{:else}
 				<Plane
 					options={{
 						width: 16 / 5.2,
@@ -55,9 +76,9 @@
 					position={new Vector3(0, 0, -0.13)}
 					checkCollisions
 				>
-					<slot name="screen-material" />
+					{@render screenMaterial?.()}
 				</Plane>
-			</slot>
+			{/if}
 		</Box>
-	</slot>
+	{/if}
 </Cylinder>

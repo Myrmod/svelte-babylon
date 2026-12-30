@@ -2,7 +2,7 @@
 The VideoTexture can be used to play videos on an Object.
 -->
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js'
 	import { Texture } from '@babylonjs/core/Materials/Textures/texture.js'
 	import {
@@ -11,7 +11,7 @@ The VideoTexture can be used to play videos on an Object.
 	} from '@babylonjs/core/Materials/Textures/videoTexture.js'
 	import type { Scene } from '@babylonjs/core/scene'
 	import { createEventDispatcher, getContext, onDestroy, onMount } from 'svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	const scene = getContext<Writable<Scene>>('scene')
 	const parent = getContext<Writable<StandardMaterial>>('material')
@@ -21,16 +21,19 @@ The VideoTexture can be used to play videos on an Object.
 
 	const dispatch = createEventDispatcher()
 
-	export let name = 'VideoTexture'
-	export let settings: Partial<VideoTextureSettings> = {}
-	export let generateMipMaps = false
-	export let samplingMode = Texture.TRILINEAR_SAMPLINGMODE
-	export let invertY = false
-	/**
+	
+	interface Props {
+		texture?: Writable<VideoTexture>;
+		name?: string;
+		settings?: Partial<VideoTextureSettings>;
+		generateMipMaps?: boolean;
+		samplingMode?: any;
+		invertY?: boolean;
+		/**
 	 * url of the video
 	 */
-	export let src: string | string[] | HTMLVideoElement
-	export let textureTarget:
+		src: string | string[] | HTMLVideoElement;
+		textureTarget?: 
 		| 'ambientTexture'
 		| 'bumpTexture'
 		| 'diffuseTexture'
@@ -39,9 +42,23 @@ The VideoTexture can be used to play videos on an Object.
 		| 'opacityTexture'
 		| 'reflectionTexture'
 		| 'refractionTexture'
-		| 'specularTexture' = 'diffuseTexture'
+		| 'specularTexture';
+		children?: import('svelte').Snippet;
+	}
 
-	export const texture = createReactiveContext(
+	let {
+		texture = $bindable(),
+		name = 'VideoTexture',
+		settings = {},
+		generateMipMaps = false,
+		samplingMode = Texture.TRILINEAR_SAMPLINGMODE,
+		invertY = false,
+		src,
+		textureTarget = 'diffuseTexture',
+		children
+	}: Props = $props();
+
+	texture = createReactiveContext(
 		'texture',
 		new VideoTexture(
 			`${name}-Texture`,
@@ -67,4 +84,4 @@ The VideoTexture can be used to play videos on an Object.
 	})
 </script>
 
-<slot />
+{@render children?.()}

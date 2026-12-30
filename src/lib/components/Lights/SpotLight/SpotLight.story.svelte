@@ -1,33 +1,35 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import LightGizmo from '$lib/components/Gizmos/LightGizmo/index.svelte'
-	import SpotLight from '$lib/components/Lights/SpotLight/index.svelte'
-	import Box from '$lib/components/Objects/Box/index.svelte'
-	import Ground from '$lib/components/Objects/Ground/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
+	import { run } from 'svelte/legacy';
+
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import LightGizmo from '#lib/components/Gizmos/LightGizmo/index.svelte'
+	import SpotLight from '#lib/components/Lights/SpotLight/index.svelte'
+	import Box from '#lib/components/Objects/Box/index.svelte'
+	import Ground from '#lib/components/Objects/Ground/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
 	import { Color3 } from '@babylonjs/core/Maths/math.color'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	let intensity = 0.5
 	let diffuseHex = '#ffffff'
 	let specularHex = '#ffffff'
 
-	let box: Writable<Mesh>
+	let box: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($box) {
 			temp.push($box)
 		}
 		shadowObjects = temp
-	}
+	});
 
-	$: specular = Color3.FromHexString(specularHex)
-	$: diffuse = Color3.FromHexString(diffuseHex)
+	let specular = $derived(Color3.FromHexString(specularHex))
+	let diffuse = $derived(Color3.FromHexString(diffuseHex))
 </script>
 
 <Canvas

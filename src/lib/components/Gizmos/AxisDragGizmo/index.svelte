@@ -9,10 +9,19 @@
 
 	const parent = getContext<Writable<PositionGizmo>>('gizmo')
 
-	export let dragAxis: Vector3
-	export let color: Color3 = undefined
-	export let gizmoLayer: UtilityLayerRenderer = undefined
-	export let thickness: number = undefined
+	interface Props {
+		dragAxis: Vector3;
+		color?: Color3;
+		gizmoLayer?: UtilityLayerRenderer;
+		thickness?: number;
+	}
+
+	let {
+		dragAxis,
+		color = undefined,
+		gizmoLayer = undefined,
+		thickness = undefined
+	}: Props = $props();
 
 	export const gizmo = new AxisDragGizmo(dragAxis, color, gizmoLayer, $parent, thickness)
 

@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { run } from 'svelte/legacy';
+
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js'
 	import { Texture } from '@babylonjs/core/Materials/Textures/texture.js'
 	import type { Scene } from '@babylonjs/core/scene'
 	import type { Nullable } from '@babylonjs/core/types'
 	import { getContext, onDestroy, onMount } from 'svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	const scene = getContext<Writable<Scene>>('scene')
 	const parent = getContext<Writable<StandardMaterial>>('material')
@@ -14,8 +16,10 @@
 		throw new Error('StandardTexture requires a parent of StandardMaterial')
 	}
 
-	export let url: string
-	export let textureTarget:
+
+	interface Props {
+		url: string;
+		textureTarget: 
 		| 'ambientTexture'
 		| 'bumpTexture'
 		| 'diffuseTexture'
@@ -24,35 +28,67 @@
 		| 'opacityTexture'
 		| 'reflectionTexture'
 		| 'refractionTexture'
-		| 'specularTexture'
-	export let noMipmap: boolean = undefined
-	export let invertY: boolean = undefined
-	export let invertZ: boolean = undefined
-	export let samplingMode: number = undefined
-	export let onLoad: Nullable<() => void> = undefined
-	export let onError: Nullable<(message: string, exception: any) => void> = undefined
-	export let buffer: Nullable<
+		| 'specularTexture';
+		noMipmap?: boolean;
+		invertY?: boolean;
+		invertZ?: boolean;
+		samplingMode?: number;
+		onLoad?: Nullable<() => void>;
+		onError?: Nullable<(message: string, exception: any) => void>;
+		buffer?: Nullable<
 		string | ArrayBuffer | ArrayBufferView | HTMLImageElement | Blob | ImageBitmap
-	> = undefined
-	export let deleteBuffer: boolean = undefined
-	export let format: number = undefined
-	export let mimeType: string = undefined
-	export let loaderOptions: any = undefined
+	>;
+		deleteBuffer?: boolean;
+		format?: number;
+		mimeType?: string;
+		loaderOptions?: any;
+		uAng?: number;
+		uOffset?: number;
+		uRotationCenter?: number;
+		uScale?: number;
+		vAng?: number;
+		vOffset?: number;
+		vRotationCenter?: number;
+		vScale?: number;
+		wAng?: number;
+		wRotationCenter?: number;
+		wrapR?: number;
+		wrapU?: number;
+		wrapV?: number;
+		coordinatesMode?: number;
+		children?: import('svelte').Snippet;
+	}
 
-	export let uAng = 0
-	export let uOffset = 0
-	export let uRotationCenter = 0
-	export let uScale = 1
-	export let vAng = 0
-	export let vOffset = 0
-	export let vRotationCenter = 0
-	export let vScale = 1
-	export let wAng = 0
-	export let wRotationCenter = 0
-	export let wrapR = 1
-	export let wrapU = 1
-	export let wrapV = 1
-	export let coordinatesMode: number = Texture.EXPLICIT_MODE
+	let {
+		url,
+		textureTarget,
+		noMipmap = undefined,
+		invertY = undefined,
+		invertZ = undefined,
+		samplingMode = undefined,
+		onLoad = undefined,
+		onError = undefined,
+		buffer = undefined,
+		deleteBuffer = undefined,
+		format = undefined,
+		mimeType = undefined,
+		loaderOptions = undefined,
+		uAng = 0,
+		uOffset = 0,
+		uRotationCenter = 0,
+		uScale = 1,
+		vAng = 0,
+		vOffset = 0,
+		vRotationCenter = 0,
+		vScale = 1,
+		wAng = 0,
+		wRotationCenter = 0,
+		wrapR = 1,
+		wrapU = 1,
+		wrapV = 1,
+		coordinatesMode = Texture.EXPLICIT_MODE,
+		children
+	}: Props = $props();
 
 	export const texture = createReactiveContext(
 		'texture',
@@ -81,23 +117,25 @@
 		$texture.dispose()
 	})
 
-	$: if ($texture && $parent && $parent[textureTarget]) {
-		$texture.uAng = uAng
-		$texture.uOffset = uOffset
-		$texture.uRotationCenter = uRotationCenter
-		$texture.uScale = uScale
-		$texture.vAng = vAng
-		$texture.vOffset = vOffset
-		$texture.vRotationCenter = vRotationCenter
-		$texture.vScale = vScale
-		$texture.wAng = wAng
-		$texture.wRotationCenter = wRotationCenter
-		$texture.wrapR = wrapR
-		$texture.wrapU = wrapU
-		$texture.wrapV = wrapV
-		$texture.invertZ = invertZ
-		$texture.coordinatesMode = coordinatesMode
-	}
+	run(() => {
+		if ($texture && $parent && $parent[textureTarget]) {
+			$texture.uAng = uAng
+			$texture.uOffset = uOffset
+			$texture.uRotationCenter = uRotationCenter
+			$texture.uScale = uScale
+			$texture.vAng = vAng
+			$texture.vOffset = vOffset
+			$texture.vRotationCenter = vRotationCenter
+			$texture.vScale = vScale
+			$texture.wAng = wAng
+			$texture.wRotationCenter = wRotationCenter
+			$texture.wrapR = wrapR
+			$texture.wrapU = wrapU
+			$texture.wrapV = wrapV
+			$texture.invertZ = invertZ
+			$texture.coordinatesMode = coordinatesMode
+		}
+	});
 </script>
 
-<slot />
+{@render children?.()}

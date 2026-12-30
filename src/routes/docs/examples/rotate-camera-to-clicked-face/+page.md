@@ -20,6 +20,8 @@ This example shows how to rotate an ArcRotateCamera in front of a Box' clicked f
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import type { ActionEvent } from '@babylonjs/core/Actions/actionEvent'
 	import type { ArcRotateCamera as ACamera } from '@babylonjs/core/Cameras/arcRotateCamera.js'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -31,20 +33,20 @@ This example shows how to rotate an ArcRotateCamera in front of a Box' clicked f
 	import Box from 'svelte-babylon/components/Objects/Box/index.svelte'
 	import Ground from 'svelte-babylon/components/Objects/Ground/index.svelte'
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let camera: Writable<ACamera>
+	let camera: Writable<ACamera> = $state()
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 
 	let rotateToFacePickedFace: (
 		e: ActionEvent,
@@ -52,7 +54,7 @@ This example shows how to rotate an ArcRotateCamera in front of a Box' clicked f
 		fps?: number,
 		totalFrames?: number,
 		onAnimationEnd?: any,
-	) => Promise<void>
+	) => Promise<void> = $state()
 </script>
 
 <Canvas

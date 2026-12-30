@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
 	import type { FreeCamera as FCamera } from '@babylonjs/core/Cameras/freeCamera.js'
 	import type { ISceneLoaderAsyncResult } from '@babylonjs/core/Loading/sceneLoader.js'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -8,22 +8,26 @@
 	import HemisphericLight from 'svelte-babylon/components/Lights/HemisphericLight/index.svelte'
 	import Custom from 'svelte-babylon/components/Objects/Custom/index.svelte'
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 </script>
 
 <script lang="ts">
-	let meshes: ISceneLoaderAsyncResult['meshes']
+	import { run } from 'svelte/legacy';
+
+	let meshes: ISceneLoaderAsyncResult['meshes'] = $state()
 
 	// Add new keyboard inputs for camera movement
-	let camera: Writable<FCamera>
+	let camera: Writable<FCamera> = $state()
 	let keysAdded = false
-	$: if (!keysAdded && $camera) {
-		$camera.keysUp.push(87) // w
-		$camera.keysLeft.push(65) // a
-		$camera.keysDown.push(83) // s
-		$camera.keysRight.push(68) // d
-		keysAdded = true
-	}
+	run(() => {
+		if (!keysAdded && $camera) {
+			$camera.keysUp.push(87) // w
+			$camera.keysLeft.push(65) // a
+			$camera.keysDown.push(83) // s
+			$camera.keysRight.push(68) // d
+			keysAdded = true
+		}
+	});
 </script>
 
 <Canvas

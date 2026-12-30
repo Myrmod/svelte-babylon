@@ -1,9 +1,9 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
-	import TextPlane from '$lib/prebuilds/TextPlane/index.svelte'
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
+	import TextPlane from '#lib/prebuilds/TextPlane/index.svelte'
 
 	const text = 'TextTexture'
 	const width = 16 / 5.2

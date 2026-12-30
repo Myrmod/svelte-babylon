@@ -7,9 +7,13 @@
 	import { getContext, onDestroy } from 'svelte'
 	import type { Writable } from 'svelte/store'
 
-	export let dragPlaneNormal: Vector3
-	export let color: Color3 = undefined
-	export let gizmoLayer: UtilityLayerRenderer = undefined
+	interface Props {
+		dragPlaneNormal: Vector3;
+		color?: Color3;
+		gizmoLayer?: UtilityLayerRenderer;
+	}
+
+	let { dragPlaneNormal, color = undefined, gizmoLayer = undefined }: Props = $props();
 	const parent = getContext<Writable<PositionGizmo>>('PositionGizmo')
 
 	export const gizmo = new PlaneDragGizmo(dragPlaneNormal, color, gizmoLayer, $parent)

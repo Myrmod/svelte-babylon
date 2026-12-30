@@ -1,34 +1,36 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import DirectionalLight from '$lib/components/Lights/DirectionalLight/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import StandardMaterial from '$lib/components/Materials/StandardMaterial/index.svelte'
-	import Box from '$lib/components/Objects/Box/index.svelte'
-	import Decal from '$lib/components/Objects/Decal/index.svelte'
-	import Ground from '$lib/components/Objects/Ground/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
+	import { run } from 'svelte/legacy';
+
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import DirectionalLight from '#lib/components/Lights/DirectionalLight/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import StandardMaterial from '#lib/components/Materials/StandardMaterial/index.svelte'
+	import Box from '#lib/components/Objects/Box/index.svelte'
+	import Decal from '#lib/components/Objects/Decal/index.svelte'
+	import Ground from '#lib/components/Objects/Ground/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
 	import type { ActionEvent } from '@babylonjs/core/Actions/actionEvent'
 	import { Color3 } from '@babylonjs/core/Maths/math.color'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 	import type { Writable } from 'svelte/store'
 
-	let object: Writable<Mesh>
+	let object: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($object) {
 			temp.push($object)
 		}
 		shadowObjects = temp
-	}
+	});
 
 	// handling bullet holes
 	let bulletHoles: Array<{
 		position: Vector3
-	}> = []
+	}> = $state([])
 	function handlePick(e: ActionEvent) {
 		const temp = bulletHoles
 

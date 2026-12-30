@@ -31,6 +31,8 @@ A directional light is defined by a direction (what a surprise!). The light is e
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import LightGizmo from 'svelte-babylon/components/Gizmos/LightGizmo/index.svelte'
@@ -41,25 +43,25 @@ A directional light is defined by a direction (what a surprise!). The light is e
 	import { Color3 } from '@babylonjs/core/Maths/math.color'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	let intensity = 0.5
 	let diffuseHex = '#ffffff'
 	let specularHex = '#ffffff'
 
-	let box: Writable<Mesh>
+	let box: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($box) {
 			temp.push($box)
 		}
 		shadowObjects = temp
-	}
+	});
 
-	$: specular = Color3.FromHexString(specularHex)
-	$: diffuse = Color3.FromHexString(diffuseHex)
+	let specular = $derived(Color3.FromHexString(specularHex))
+	let diffuse = $derived(Color3.FromHexString(diffuseHex))
 </script>
 
 <Canvas
@@ -116,8 +118,8 @@ A hemispheric light is an easy way to simulate an ambient environment light. A h
 	let diffuseHex = '#ffffff'
 	let specularHex = '#ffffff'
 
-	$: specular = Color3.FromHexString(specularHex)
-	$: diffuse = Color3.FromHexString(diffuseHex)
+	let specular = $derived(Color3.FromHexString(specularHex))
+	let diffuse = $derived(Color3.FromHexString(diffuseHex))
 </script>
 
 <Canvas
@@ -152,6 +154,8 @@ A point light is a light defined by an unique point in world space. The light is
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import LightGizmo from 'svelte-babylon/components/Gizmos/LightGizmo/index.svelte'
@@ -161,25 +165,25 @@ A point light is a light defined by an unique point in world space. The light is
 	import { Color3 } from '@babylonjs/core/Maths/math.color'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	let intensity = 0.5
 	let diffuseHex = '#ffffff'
 	let specularHex = '#ffffff'
 
-	let box: Writable<Mesh>
+	let box: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($box) {
 			temp.push($box)
 		}
 		shadowObjects = temp
-	}
+	});
 
-	$: specular = Color3.FromHexString(specularHex)
-	$: diffuse = Color3.FromHexString(diffuseHex)
+	let specular = $derived(Color3.FromHexString(specularHex))
+	let diffuse = $derived(Color3.FromHexString(diffuseHex))
 </script>
 
 <Canvas
@@ -222,6 +226,8 @@ The angle, in radians, defines the size (field of illumination) of the spotlight
 
 ```svelte
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import ArcRotateCamera from 'svelte-babylon/components/Cameras/ArcRotateCamera/index.svelte'
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import LightGizmo from 'svelte-babylon/components/Gizmos/LightGizmo/index.svelte'
@@ -231,25 +237,25 @@ The angle, in radians, defines the size (field of illumination) of the spotlight
 	import { Color3 } from '@babylonjs/core/Maths/math.color'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
 	let intensity = 0.5
 	let diffuseHex = '#ffffff'
 	let specularHex = '#ffffff'
 
-	let box: Writable<Mesh>
+	let box: Writable<Mesh> = $state()
 
-	let shadowObjects: Array<Mesh>
-	$: {
+	let shadowObjects: Array<Mesh> = $state()
+	run(() => {
 		const temp: typeof shadowObjects = []
 		if ($box) {
 			temp.push($box)
 		}
 		shadowObjects = temp
-	}
+	});
 
-	$: specular = Color3.FromHexString(specularHex)
-	$: diffuse = Color3.FromHexString(diffuseHex)
+	let specular = $derived(Color3.FromHexString(specularHex))
+	let diffuse = $derived(Color3.FromHexString(diffuseHex))
 </script>
 
 <Canvas

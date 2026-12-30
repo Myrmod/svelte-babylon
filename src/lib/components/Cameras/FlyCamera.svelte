@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import { FlyCamera } from '@babylonjs/core/Cameras/flyCamera.js'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import type { Scene } from '@babylonjs/core/scene.js'
@@ -7,15 +9,28 @@
 
 	const scene = getContext<Writable<Scene>>('scene')
 
-	export let name: string = 'FlyCamera'
-	export let position = Vector3.Zero()
-	export let target = Vector3.Zero()
-	export let setActiveOnSceneIfNoneActive = true
-	export let speed = 1
-	export let disableControl = false
+	interface Props {
+		camera?: Writable<FlyCamera>;
+		name?: string;
+		position?: any;
+		target?: any;
+		setActiveOnSceneIfNoneActive?: boolean;
+		speed?: number;
+		disableControl?: boolean;
+	}
+
+	let {
+		camera = $bindable(),
+		name = 'FlyCamera',
+		position = Vector3.Zero(),
+		target = Vector3.Zero(),
+		setActiveOnSceneIfNoneActive = true,
+		speed = 1,
+		disableControl = false
+	}: Props = $props();
 	export const getFacingDirection = () =>
 		Vector3.Normalize($camera.target.subtract($camera.position))
-	export const camera = writable(
+	camera = writable(
 		new FlyCamera(name, position, $scene, setActiveOnSceneIfNoneActive),
 	)
 	setContext('camera', camera)
@@ -34,20 +49,24 @@
 		$camera.dispose()
 	})
 
-	$: if ($camera) {
-		if (disableControl) {
-			$camera.detachControl()
-		} else {
-			$camera.attachControl()
+	run(() => {
+		if ($camera) {
+			if (disableControl) {
+				$camera.detachControl()
+			} else {
+				$camera.attachControl()
+			}
+
+			$camera.speed = speed
+			$camera.setTarget(target)
 		}
+	});
 
-		$camera.speed = speed
-		$camera.setTarget(target)
-	}
-
-	$: if ($camera === $scene.activeCamera) {
-		$camera.attachControl(false)
-	}
+	run(() => {
+		if ($camera === $scene.activeCamera) {
+			$camera.attachControl(false)
+		}
+	});
 
 	if (setActiveOnSceneIfNoneActive) {
 		$scene.activeCamera = $camera

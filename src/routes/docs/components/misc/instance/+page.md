@@ -24,13 +24,13 @@ Here we're rendering 10000 instances of our `Box` component at random positions.
 
 ```svelte
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import DirectionalLight from '$lib/components/Lights/DirectionalLight/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import Instance from '$lib/components/Misc/Instance/index.svelte'
-	import Box from '$lib/components/Objects/Box/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import DirectionalLight from '#lib/components/Lights/DirectionalLight/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import Instance from '#lib/components/Misc/Instance/index.svelte'
+	import Box from '#lib/components/Objects/Box/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
 	import type { InstancedMesh } from '@babylonjs/core'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 

@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { createReactiveContext } from '$lib/utils/createReactiveContext'
+	import { run } from 'svelte/legacy';
+
+	import { createReactiveContext } from '#lib/utils/createReactiveContext'
 	import type { IAction } from '@babylonjs/core/Actions/action'
 	import type { ActionEvent } from '@babylonjs/core/Actions/actionEvent'
 	import { ActionManager } from '@babylonjs/core/Actions/actionManager.js'
@@ -14,13 +16,92 @@
 
 	const scene = getContext<Writable<Scene>>('scene')
 
-	export let name: string = 'Decal'
-	export let options = {} as Parameters<typeof CreateDecal>[2]
-	export let parent = getContext<Writable<AbstractMesh>>('object')
+	interface Props {
+		name?: string;
+		options?: any;
+		parent?: any;
+		object?: any;
+		// event handling
+		onPick?: (evt: ActionEvent) => void;
+		onPickCondition?: Condition;
+		onLeftPick?: (evt: ActionEvent) => void;
+		onLeftPickCondition?: Condition;
+		onRightPick?: (evt: ActionEvent) => void;
+		onRightPickCondition?: Condition;
+		onCenterPick?: (evt: ActionEvent) => void;
+		onCenterPickCondition?: Condition;
+		onPickDown?: (evt: ActionEvent) => void;
+		onPickDownCondition?: Condition;
+		onDoublePick?: (evt: ActionEvent) => void;
+		onDoublePickCondition?: Condition;
+		onPickUp?: (evt: ActionEvent) => void;
+		onPickUpCondition?: Condition;
+		onPickOut?: (evt: ActionEvent) => void;
+		onPickOutCondition?: Condition;
+		onLongPress?: (evt: ActionEvent) => void;
+		onLongPressCondition?: Condition;
+		onPointerOver?: (evt: ActionEvent) => void;
+		onPointerOverCondition?: Condition;
+		onPointerOut?: (evt: ActionEvent) => void;
+		onPointerOutCondition?: Condition;
+		onEveryFrame?: (evt: ActionEvent) => void;
+		onEveryFrameCondition?: Condition;
+		onIntersectionEnter?: (evt: ActionEvent) => void;
+		onIntersectionEnterCondition?: Condition;
+		onIntersectionExit?: (evt: ActionEvent) => void;
+		onIntersectionExitCondition?: Condition;
+		onKeyDown?: (evt: ActionEvent) => void;
+		onKeyDownCondition?: Condition;
+		onKeyUp?: (evt: ActionEvent) => void;
+		onKeyUpCondition?: Condition;
+		children?: import('svelte').Snippet;
+	}
+
+	let {
+		name = 'Decal',
+		options = {} as Parameters<typeof CreateDecal>[2],
+		parent = getContext<Writable<AbstractMesh>>('object'),
+		object = $bindable(),
+		onPick = undefined,
+		onPickCondition = undefined,
+		onLeftPick = undefined,
+		onLeftPickCondition = undefined,
+		onRightPick = undefined,
+		onRightPickCondition = undefined,
+		onCenterPick = undefined,
+		onCenterPickCondition = undefined,
+		onPickDown = undefined,
+		onPickDownCondition = undefined,
+		onDoublePick = undefined,
+		onDoublePickCondition = undefined,
+		onPickUp = undefined,
+		onPickUpCondition = undefined,
+		onPickOut = undefined,
+		onPickOutCondition = undefined,
+		onLongPress = undefined,
+		onLongPressCondition = undefined,
+		onPointerOver = undefined,
+		onPointerOverCondition = undefined,
+		onPointerOut = undefined,
+		onPointerOutCondition = undefined,
+		onEveryFrame = undefined,
+		onEveryFrameCondition = undefined,
+		onIntersectionEnter = undefined,
+		onIntersectionEnterCondition = undefined,
+		onIntersectionExit = undefined,
+		onIntersectionExitCondition = undefined,
+		onKeyDown = undefined,
+		onKeyDownCondition = undefined,
+		onKeyUp = undefined,
+		onKeyUpCondition = undefined,
+		children
+	}: Props = $props();
+
+	object ??= createReactiveContext('object', CreateDecal(name, $parent, options))
+
 	if (!parent || $parent instanceof AbstractMesh) {
 		throw new Error('The <Decal> components has to be nested inside of another Object, eg. <Box>.')
 	}
-	export let object = createReactiveContext('object', CreateDecal(name, $parent, options))
 	$object.material = new StandardMaterial(`${name}-material`, $scene)
 
 	onDestroy(() => {
@@ -30,238 +111,240 @@
 		$object.dispose()
 	})
 
-	// event handling
-	export let onPick: (evt: ActionEvent) => void = undefined
-	export let onPickCondition: Condition = undefined
-	let onPickIAction: IAction
+	
+	let onPickIAction: IAction = $state()
 
-	export let onLeftPick: (evt: ActionEvent) => void = undefined
-	export let onLeftPickCondition: Condition = undefined
-	let onLeftPickIAction: IAction
+	let onLeftPickIAction: IAction = $state()
 
-	export let onRightPick: (evt: ActionEvent) => void = undefined
-	export let onRightPickCondition: Condition = undefined
-	let onRightPickIAction: IAction
+	let onRightPickIAction: IAction = $state()
 
-	export let onCenterPick: (evt: ActionEvent) => void = undefined
-	export let onCenterPickCondition: Condition = undefined
-	let onCenterPickIAction: IAction
+	let onCenterPickIAction: IAction = $state()
 
-	export let onPickDown: (evt: ActionEvent) => void = undefined
-	export let onPickDownCondition: Condition = undefined
-	let onPickDownIAction: IAction
+	let onPickDownIAction: IAction = $state()
 
-	export let onDoublePick: (evt: ActionEvent) => void = undefined
-	export let onDoublePickCondition: Condition = undefined
-	let onDoublePickIAction: IAction
+	let onDoublePickIAction: IAction = $state()
 
-	export let onPickUp: (evt: ActionEvent) => void = undefined
-	export let onPickUpCondition: Condition = undefined
-	let onPickUpIAction: IAction
+	let onPickUpIAction: IAction = $state()
 
-	export let onPickOut: (evt: ActionEvent) => void = undefined
-	export let onPickOutCondition: Condition = undefined
-	let onPickOutIAction: IAction
+	let onPickOutIAction: IAction = $state()
 
-	export let onLongPress: (evt: ActionEvent) => void = undefined
-	export let onLongPressCondition: Condition = undefined
-	let onLongPressIAction: IAction
+	let onLongPressIAction: IAction = $state()
 
-	export let onPointerOver: (evt: ActionEvent) => void = undefined
-	export let onPointerOverCondition: Condition = undefined
-	let onPointerOverIAction: IAction
+	let onPointerOverIAction: IAction = $state()
 
-	export let onPointerOut: (evt: ActionEvent) => void = undefined
-	export let onPointerOutCondition: Condition = undefined
-	let onPointerOutIAction: IAction
+	let onPointerOutIAction: IAction = $state()
 
-	export let onEveryFrame: (evt: ActionEvent) => void = undefined
-	export let onEveryFrameCondition: Condition = undefined
-	let onEveryFrameIAction: IAction
+	let onEveryFrameIAction: IAction = $state()
 
-	export let onIntersectionEnter: (evt: ActionEvent) => void = undefined
-	export let onIntersectionEnterCondition: Condition = undefined
-	let onIntersectionEnterIAction: IAction
+	let onIntersectionEnterIAction: IAction = $state()
 
-	export let onIntersectionExit: (evt: ActionEvent) => void = undefined
-	export let onIntersectionExitCondition: Condition = undefined
-	let onIntersectionExitIAction: IAction
+	let onIntersectionExitIAction: IAction = $state()
 
-	export let onKeyDown: (evt: ActionEvent) => void = undefined
-	export let onKeyDownCondition: Condition = undefined
-	let onKeyDownIAction: IAction
+	let onKeyDownIAction: IAction = $state()
 
-	export let onKeyUp: (evt: ActionEvent) => void = undefined
-	export let onKeyUpCondition: Condition = undefined
-	let onKeyUpIAction: IAction
+	let onKeyUpIAction: IAction = $state()
 
-	$: if (
-		onPick ||
-		onLeftPick ||
-		onRightPick ||
-		onCenterPick ||
-		onPickDown ||
-		onDoublePick ||
-		onPickUp ||
-		onPickOut ||
-		onLongPress ||
-		onPointerOver ||
-		onPointerOut ||
-		onEveryFrame ||
-		onIntersectionEnter ||
-		onIntersectionExit ||
-		onKeyDown ||
-		onKeyUp
-	) {
-		import('@babylonjs/core/Behaviors')
-		$object.actionManager = new ActionManager($scene)
-	} else if ($object.actionManager) {
-		$object.actionManager.dispose()
-	}
+	run(() => {
+		if (
+			onPick ||
+			onLeftPick ||
+			onRightPick ||
+			onCenterPick ||
+			onPickDown ||
+			onDoublePick ||
+			onPickUp ||
+			onPickOut ||
+			onLongPress ||
+			onPointerOver ||
+			onPointerOut ||
+			onEveryFrame ||
+			onIntersectionEnter ||
+			onIntersectionExit ||
+			onKeyDown ||
+			onKeyUp
+		) {
+			import('@babylonjs/core/Behaviors')
+			$object.actionManager = new ActionManager($scene)
+		} else if ($object.actionManager) {
+			$object.actionManager.dispose()
+		}
+	});
 
-	$: if (onPick) {
-		onPickIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onPickIAction)) {
-		$object.actionManager.unregisterAction(onPickIAction)
-		onPickIAction = null
-	}
+	run(() => {
+		if (onPick) {
+			onPickIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onPickIAction)) {
+			$object.actionManager.unregisterAction(onPickIAction)
+			onPickIAction = null
+		}
+	});
 
-	$: if (onLeftPick) {
-		onLeftPickIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onLeftPickCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onLeftPickIAction)) {
-		$object.actionManager.unregisterAction(onLeftPickIAction)
-		onLeftPickIAction = null
-	}
+	run(() => {
+		if (onLeftPick) {
+			onLeftPickIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onLeftPickCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onLeftPickIAction)) {
+			$object.actionManager.unregisterAction(onLeftPickIAction)
+			onLeftPickIAction = null
+		}
+	});
 
-	$: if (onRightPick) {
-		onRightPickIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onRightPickCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onRightPickIAction)) {
-		$object.actionManager.unregisterAction(onRightPickIAction)
-		onRightPickIAction = null
-	}
+	run(() => {
+		if (onRightPick) {
+			onRightPickIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onRightPickCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onRightPickIAction)) {
+			$object.actionManager.unregisterAction(onRightPickIAction)
+			onRightPickIAction = null
+		}
+	});
 
-	$: if (onCenterPick) {
-		onCenterPickIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onCenterPickCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onCenterPickIAction)) {
-		$object.actionManager.unregisterAction(onCenterPickIAction)
-		onCenterPickIAction = null
-	}
+	run(() => {
+		if (onCenterPick) {
+			onCenterPickIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onCenterPickCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onCenterPickIAction)) {
+			$object.actionManager.unregisterAction(onCenterPickIAction)
+			onCenterPickIAction = null
+		}
+	});
 
-	$: if (onPickDown) {
-		onPickDownIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickDownCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onPickDownIAction)) {
-		$object.actionManager.unregisterAction(onPickDownIAction)
-		onPickDownIAction = null
-	}
+	run(() => {
+		if (onPickDown) {
+			onPickDownIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickDownCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onPickDownIAction)) {
+			$object.actionManager.unregisterAction(onPickDownIAction)
+			onPickDownIAction = null
+		}
+	});
 
-	$: if (onDoublePick) {
-		onDoublePickIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onDoublePickCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onDoublePickIAction)) {
-		$object.actionManager.unregisterAction(onDoublePickIAction)
-		onDoublePickIAction = null
-	}
+	run(() => {
+		if (onDoublePick) {
+			onDoublePickIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onDoublePickCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onDoublePickIAction)) {
+			$object.actionManager.unregisterAction(onDoublePickIAction)
+			onDoublePickIAction = null
+		}
+	});
 
-	$: if (onPickUp) {
-		onPickUpIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickUpCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onPickUpIAction)) {
-		$object.actionManager.unregisterAction(onPickUpIAction)
-		onPickUpIAction = null
-	}
+	run(() => {
+		if (onPickUp) {
+			onPickUpIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickUpCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onPickUpIAction)) {
+			$object.actionManager.unregisterAction(onPickUpIAction)
+			onPickUpIAction = null
+		}
+	});
 
-	$: if (onPickOut) {
-		onPickOutIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickOutCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onPickOutIAction)) {
-		$object.actionManager.unregisterAction(onPickOutIAction)
-		onPickOutIAction = null
-	}
+	run(() => {
+		if (onPickOut) {
+			onPickOutIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPickOutCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onPickOutIAction)) {
+			$object.actionManager.unregisterAction(onPickOutIAction)
+			onPickOutIAction = null
+		}
+	});
 
-	$: if (onLongPress) {
-		onLongPressIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onLongPressCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onLongPressIAction)) {
-		$object.actionManager.unregisterAction(onLongPressIAction)
-		onLongPressIAction = null
-	}
+	run(() => {
+		if (onLongPress) {
+			onLongPressIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onLongPressCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onLongPressIAction)) {
+			$object.actionManager.unregisterAction(onLongPressIAction)
+			onLongPressIAction = null
+		}
+	});
 
-	$: if (onPointerOver) {
-		onPointerOverIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPointerOverCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onPointerOverIAction)) {
-		$object.actionManager.unregisterAction(onPointerOverIAction)
-		onPointerOverIAction = null
-	}
+	run(() => {
+		if (onPointerOver) {
+			onPointerOverIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPointerOverCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onPointerOverIAction)) {
+			$object.actionManager.unregisterAction(onPointerOverIAction)
+			onPointerOverIAction = null
+		}
+	});
 
-	$: if (onPointerOut) {
-		onPointerOutIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPointerOutCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onPointerOutIAction)) {
-		$object.actionManager.unregisterAction(onPointerOutIAction)
-		onPointerOutIAction = null
-	}
+	run(() => {
+		if (onPointerOut) {
+			onPointerOutIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onPointerOutCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onPointerOutIAction)) {
+			$object.actionManager.unregisterAction(onPointerOutIAction)
+			onPointerOutIAction = null
+		}
+	});
 
-	$: if (onEveryFrame) {
-		onEveryFrameIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onEveryFrameCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onEveryFrameIAction)) {
-		$object.actionManager.unregisterAction(onEveryFrameIAction)
-		onEveryFrameIAction = null
-	}
+	run(() => {
+		if (onEveryFrame) {
+			onEveryFrameIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onEveryFrameCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onEveryFrameIAction)) {
+			$object.actionManager.unregisterAction(onEveryFrameIAction)
+			onEveryFrameIAction = null
+		}
+	});
 
-	$: if (onIntersectionEnter) {
-		onIntersectionEnterIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onIntersectionEnterCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onIntersectionEnterIAction)) {
-		$object.actionManager.unregisterAction(onIntersectionEnterIAction)
-		onIntersectionEnterIAction = null
-	}
+	run(() => {
+		if (onIntersectionEnter) {
+			onIntersectionEnterIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onIntersectionEnterCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onIntersectionEnterIAction)) {
+			$object.actionManager.unregisterAction(onIntersectionEnterIAction)
+			onIntersectionEnterIAction = null
+		}
+	});
 
-	$: if (onIntersectionExit) {
-		onIntersectionExitIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onIntersectionExitCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onIntersectionExitIAction)) {
-		$object.actionManager.unregisterAction(onIntersectionExitIAction)
-		onIntersectionExitIAction = null
-	}
+	run(() => {
+		if (onIntersectionExit) {
+			onIntersectionExitIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onIntersectionExitCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onIntersectionExitIAction)) {
+			$object.actionManager.unregisterAction(onIntersectionExitIAction)
+			onIntersectionExitIAction = null
+		}
+	});
 
-	$: if (onKeyDown) {
-		onKeyDownIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onKeyDownCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onKeyDownIAction)) {
-		$object.actionManager.unregisterAction(onKeyDownIAction)
-		onKeyDownIAction = null
-	}
+	run(() => {
+		if (onKeyDown) {
+			onKeyDownIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onKeyDownCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onKeyDownIAction)) {
+			$object.actionManager.unregisterAction(onKeyDownIAction)
+			onKeyDownIAction = null
+		}
+	});
 
-	$: if (onKeyUp) {
-		onKeyUpIAction = $object.actionManager.registerAction(
-			new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onKeyUpCondition),
-		)
-	} else if ($object.actionManager?.actions.includes(onKeyUpIAction)) {
-		$object.actionManager.unregisterAction(onKeyUpIAction)
-		onKeyUpIAction = null
-	}
+	run(() => {
+		if (onKeyUp) {
+			onKeyUpIAction = $object.actionManager.registerAction(
+				new ExecuteCodeAction(ActionManager.OnPickTrigger, onPick, onKeyUpCondition),
+			)
+		} else if ($object.actionManager?.actions.includes(onKeyUpIAction)) {
+			$object.actionManager.unregisterAction(onKeyUpIAction)
+			onKeyUpIAction = null
+		}
+	});
 </script>
 
-<slot />
+{@render children?.()}

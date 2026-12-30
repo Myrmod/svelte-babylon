@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 	import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
@@ -8,9 +10,9 @@
 	import Canvas from 'svelte-babylon/components/Canvas/index.svelte'
 	import HemisphericLight from 'svelte-babylon/components/Lights/HemisphericLight/index.svelte'
 	import Scene from 'svelte-babylon/components/Scene/index.svelte'
-	import type { Writable } from 'svelte/types/runtime/store'
+	import type { Writable } from 'svelte/store'
 
-	let scene: Writable<BScene>
+	let scene: Writable<BScene> = $state()
 	/**
 	 * This thing is called a footprint. A footprint is a sequence of consecutive corners in counter clockwise order. Each corner is a Vector3 in the form (x, y, 0)
 	 */
@@ -31,22 +33,19 @@
 		corners.push(corner(baseData[2 * b], baseData[2 * b + 1]))
 	}
 
-	const walls = []
+	const walls: { corner: Vector3 }[] = []
 	for (let c = 0; c < corners.length; c++) {
-		walls.push(new wall(corners[c]))
+		walls.push(wall(corners[c]))
 	}
 
-	$: if ($scene) {
-		buildFromPlan(walls, ply, height)
-	}
 
 	function corner(x: number, z: number) {
 		return new Vector3(x, 0, z)
 	}
 	function wall(corner: Vector3) {
-		this.corner = corner
+		return { corner }
 	}
-	function buildFromPlan(walls: string | any[], ply: number, height: any) {
+	function buildFromPlan(walls: { corner: Vector3 }[], ply: number, height: any) {
 		const outerData = []
 		let angle = 0
 		let direction = 0
@@ -125,8 +124,8 @@
 			) // outer wall indices
 		}
 
-		const normals = []
-		const uvs = []
+		const normals: number[] = []
+		const uvs: number[] = []
 
 		VertexData.ComputeNormals(positions, indices, normals)
 		VertexData._ComputeSides(Mesh.FRONTSIDE, positions, indices, normals, uvs)
@@ -149,6 +148,11 @@
 
 		return customMesh
 	}
+	run(() => {
+		if ($scene) {
+			buildFromPlan(walls, ply, height)
+		}
+	});
 </script>
 
 <Canvas

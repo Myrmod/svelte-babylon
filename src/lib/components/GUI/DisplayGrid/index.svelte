@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { run } from 'svelte/legacy';
+
 	import type { Vector2 } from '@babylonjs/core/Maths/math.vector'
 	import type { EventState } from '@babylonjs/core/Misc/observable'
 	import type { AdvancedDynamicTexture } from '@babylonjs/gui/2D/advancedDynamicTexture.js'
@@ -9,60 +11,20 @@
 	import { getContext, onDestroy, onMount } from 'svelte'
 	import type { Writable } from 'svelte/store'
 
-	export let name = 'DisplayGrid'
-	/**
-	 * Defines the color of the grid background
-	 */
-	export let background = 'Black'
-	/**
-	 * Defines the width of each cell
-	 */
-	export let cellWidth = 20
-	/**
-	 * Defines the height of each cell
-	 */
-	export let cellHeight = 20
-	/**
-	 * Defines the tickness of minor lines
-	 */
-	export let minorLineTickness = 1
-	/**
-	 * Defines the color of the minor lines
-	 */
-	export let minorLineColor = 'DarkGray'
-	/**
-	 * Defines the tickness of major lines
-	 */
-	export let majorLineTickness = 2
-	/**
-	 * Defines the color of the major lines
-	 */
-	export let majorLineColor = 'White'
-	/**
-	 * Defines the frequency of major lines
-	 */
-	export let majorLineFrequency = 5
-	export let width: number | string = 1
-	export let height: number | string = 1
-	export let paddingBottom: DisplayGrid['paddingBottom'] = '0px'
-	export let paddingTop: DisplayGrid['paddingTop'] = '0px'
-	export let paddingLeft: DisplayGrid['paddingLeft'] = '0px'
-	export let paddingRight: DisplayGrid['paddingRight'] = '0px'
-	export let top: DisplayGrid['top'] = 0
-	export let left: DisplayGrid['left'] = 0
+	
+	
+	
+	
+	
+	
+	
+	
 
 	const parent = getContext<Writable<AdvancedDynamicTexture>>('gui')
 	const grid = getContext<Writable<Grid>>('grid')
-	/**
-	 * only applicable if the parent is a Grid
-	 */
-	export let row = 0
-	/**
-	 * only applicable if the parent is a Grid
-	 */
-	export let column = 0
+	
+	
 
-	export let guiElement = new DisplayGrid(name)
 
 	onMount(() => {
 		try {
@@ -85,49 +47,143 @@
 		guiElement.dispose()
 	})
 
-	export let onPointerUp: (eventData: Vector2WithInfo, eventState: EventState) => void = undefined
-	$: if (onPointerUp) {
-		guiElement.onPointerUpObservable.add(onPointerUp)
-	}
-	export let onPointerDown: (eventData: Vector2WithInfo, eventState: EventState) => void = undefined
-	$: if (onPointerDown) {
-		guiElement.onPointerDownObservable.add(onPointerUp)
-	}
-	export let onPointerClick: (eventData: Vector2WithInfo, eventState: EventState) => void =
-		undefined
-	$: if (onPointerClick) {
-		guiElement.onPointerClickObservable.add(onPointerUp)
-	}
-	export let onPointerEnter: (eventData: Control, eventState: EventState) => void = undefined
-	$: if (onPointerEnter) {
-		guiElement.onPointerEnterObservable.add(onPointerEnter)
-	}
-	export let onPointerOut: (eventData: Control, eventState: EventState) => void = undefined
-	$: if (onPointerOut) {
-		guiElement.onPointerOutObservable.add(onPointerOut)
-	}
-	export let onPointerMove: (eventData: Vector2, eventState: EventState) => void = undefined
-	$: if (onPointerMove) {
-		guiElement.onPointerMoveObservable.add(onPointerMove)
+	interface Props {
+		name?: string;
+		/**
+	 * Defines the color of the grid background
+	 */
+		background?: string;
+		/**
+	 * Defines the width of each cell
+	 */
+		cellWidth?: number;
+		/**
+	 * Defines the height of each cell
+	 */
+		cellHeight?: number;
+		/**
+	 * Defines the tickness of minor lines
+	 */
+		minorLineTickness?: number;
+		/**
+	 * Defines the color of the minor lines
+	 */
+		minorLineColor?: string;
+		/**
+	 * Defines the tickness of major lines
+	 */
+		majorLineTickness?: number;
+		/**
+	 * Defines the color of the major lines
+	 */
+		majorLineColor?: string;
+		/**
+	 * Defines the frequency of major lines
+	 */
+		majorLineFrequency?: number;
+		width?: number | string;
+		height?: number | string;
+		paddingBottom?: DisplayGrid['paddingBottom'];
+		paddingTop?: DisplayGrid['paddingTop'];
+		paddingLeft?: DisplayGrid['paddingLeft'];
+		paddingRight?: DisplayGrid['paddingRight'];
+		top?: DisplayGrid['top'];
+		left?: DisplayGrid['left'];
+		/**
+	 * only applicable if the parent is a Grid
+	 */
+		row?: number;
+		/**
+	 * only applicable if the parent is a Grid
+	 */
+		column?: number;
+		guiElement?: any;
+		onPointerUp?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerDown?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerClick?: (eventData: Vector2WithInfo, eventState: EventState) => void;
+		onPointerEnter?: (eventData: Control, eventState: EventState) => void;
+		onPointerOut?: (eventData: Control, eventState: EventState) => void;
+		onPointerMove?: (eventData: Vector2, eventState: EventState) => void;
 	}
 
-	$: if (guiElement) {
-		guiElement.background = background
-		guiElement.cellHeight = cellHeight
-		guiElement.cellWidth = cellWidth
-		guiElement.height = height
-		guiElement.left = left
-		guiElement.majorLineColor = majorLineColor
-		guiElement.majorLineFrequency = majorLineFrequency
-		guiElement.majorLineTickness = majorLineTickness
-		guiElement.minorLineColor = minorLineColor
-		guiElement.minorLineTickness = minorLineTickness
-		guiElement.name = name
-		guiElement.paddingBottom = paddingBottom
-		guiElement.paddingLeft = paddingLeft
-		guiElement.paddingRight = paddingRight
-		guiElement.paddingTop = paddingTop
-		guiElement.top = top
-		guiElement.width = width
-	}
+	let {
+		name = 'DisplayGrid',
+		background = 'Black',
+		cellWidth = 20,
+		cellHeight = 20,
+		minorLineTickness = 1,
+		minorLineColor = 'DarkGray',
+		majorLineTickness = 2,
+		majorLineColor = 'White',
+		majorLineFrequency = 5,
+		width = 1,
+		height = 1,
+		paddingBottom = '0px',
+		paddingTop = '0px',
+		paddingLeft = '0px',
+		paddingRight = '0px',
+		top = 0,
+		left = 0,
+		row = 0,
+		column = 0,
+		guiElement = $bindable(new DisplayGrid(name)),
+		onPointerUp = undefined,
+		onPointerDown = undefined,
+		onPointerClick = undefined,
+		onPointerEnter = undefined,
+		onPointerOut = undefined,
+		onPointerMove = undefined
+	}: Props = $props();
+
+	run(() => {
+		if (onPointerUp) {
+			guiElement.onPointerUpObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerDown) {
+			guiElement.onPointerDownObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerClick) {
+			guiElement.onPointerClickObservable.add(onPointerUp)
+		}
+	});
+	run(() => {
+		if (onPointerEnter) {
+			guiElement.onPointerEnterObservable.add(onPointerEnter)
+		}
+	});
+	run(() => {
+		if (onPointerOut) {
+			guiElement.onPointerOutObservable.add(onPointerOut)
+		}
+	});
+	run(() => {
+		if (onPointerMove) {
+			guiElement.onPointerMoveObservable.add(onPointerMove)
+		}
+	});
+	run(() => {
+		if (guiElement) {
+			guiElement.background = background
+			guiElement.cellHeight = cellHeight
+			guiElement.cellWidth = cellWidth
+			guiElement.height = height
+			guiElement.left = left
+			guiElement.majorLineColor = majorLineColor
+			guiElement.majorLineFrequency = majorLineFrequency
+			guiElement.majorLineTickness = majorLineTickness
+			guiElement.minorLineColor = minorLineColor
+			guiElement.minorLineTickness = minorLineTickness
+			guiElement.name = name
+			guiElement.paddingBottom = paddingBottom
+			guiElement.paddingLeft = paddingLeft
+			guiElement.paddingRight = paddingRight
+			guiElement.paddingTop = paddingTop
+			guiElement.top = top
+			guiElement.width = width
+		}
+	});
 </script>

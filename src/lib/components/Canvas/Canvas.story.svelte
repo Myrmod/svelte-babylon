@@ -1,10 +1,10 @@
 <script lang="ts">
-	import ArcRotateCamera from '$lib/components/Cameras/ArcRotateCamera/index.svelte'
-	import Canvas from '$lib/components/Canvas/index.svelte'
-	import DirectionalLight from '$lib/components/Lights/DirectionalLight/index.svelte'
-	import HemisphericLight from '$lib/components/Lights/HemisphericLight/index.svelte'
-	import Box from '$lib/components/Objects/Box/index.svelte'
-	import Scene from '$lib/components/Scene/index.svelte'
+	import ArcRotateCamera from '#lib/components/Cameras/ArcRotateCamera/index.svelte'
+	import Canvas from '#lib/components/Canvas/index.svelte'
+	import DirectionalLight from '#lib/components/Lights/DirectionalLight/index.svelte'
+	import HemisphericLight from '#lib/components/Lights/HemisphericLight/index.svelte'
+	import Box from '#lib/components/Objects/Box/index.svelte'
+	import Scene from '#lib/components/Scene/index.svelte'
 	import { Color4 } from '@babylonjs/core/Maths/math.color'
 	import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 
@@ -13,7 +13,7 @@
 	let preserveDrawingBuffer = true
 	let stencil = true
 
-	$: clearColor = Color4.FromHexString(backgroundColor)
+	let clearColor = $derived(Color4.FromHexString(backgroundColor))
 </script>
 
 <Canvas
